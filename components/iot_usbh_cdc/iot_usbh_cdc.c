@@ -466,6 +466,8 @@ esp_err_t usbh_cdc_register_dev_event_cb(const usb_device_match_id_t *dev_match_
     ESP_RETURN_ON_FALSE(event_cb, ESP_ERR_INVALID_ARG, TAG, "event_cb is NULL");
 
     dev_event_cb_t *cb = (dev_event_cb_t *) calloc(1, sizeof(dev_event_cb_t));
+    // Aiways: stop registration cleanly if no callback storage is available.
+    ESP_RETURN_ON_FALSE(cb != NULL, ESP_ERR_NO_MEM, TAG, "calloc failed for device callback");
     cb->cb = event_cb;
     cb->user_data = user_data;
     cb->match_id_list = dev_match_id_list;
@@ -1080,7 +1082,8 @@ esp_err_t usbh_cdc_write_bytes(usbh_cdc_port_handle_t cdc_port_handle, const uin
             _cdc_tx_xfer_submit(cdc_port->data.out_xfer);
         }
     } else {
-        ESP_RETURN_ON_FALSE(length <= cdc_port->data.out_xfer->data_buffer_size, ESP_ERR_INVALID_SIZE, TAG, "data length larger than transfer buffer size");
+        // Aiways: release out_mux on oversized writes too.
+        ESP_GOTO_ON_FALSE(length <= cdc_port->data.out_xfer->data_buffer_size, ESP_ERR_INVALID_SIZE, fail, TAG, "data length larger than transfer buffer size");
         // if ringbuf is not created, write data to usb
         BaseType_t taken = xSemaphoreTake(cdc_port->data.out_xfer_free_sem, ticks_to_wait);
         if (taken != pdTRUE) {

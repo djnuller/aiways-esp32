@@ -239,12 +239,13 @@ static void _modem_daemon_task(void *param)
         case STAGE_START_PPP: {
             at_handle_t at_parser = esp_modem_dte_get_atparser(g_modem_board->dte_drv);
             ESP_LOGI(TAG, "Check SIM card state...");
-            esp_modem_pin_state_t pin_state;
+            // Aiways: use unknown states if retries end without a valid AT reply.
+            esp_modem_pin_state_t pin_state = PIN_UNKNOWN;
             DTE_RETRY_OPERATION(at_cmd_read_pin(at_parser, &pin_state) == ESP_OK && pin_state == PIN_READY, !esp_modem_dte_is_connected(dte_drv));
             ESP_GOTO_ON_FALSE(pin_state == PIN_READY, 0, _ppp_abort, TAG, "SIM card not ready!");
 
             ESP_LOGI(TAG, "Check signal quality...");
-            esp_modem_at_csq_t result;
+            esp_modem_at_csq_t result = {.rssi = 99, .ber = 99};
             DTE_RETRY_OPERATION(at_cmd_get_signal_quality(at_parser, &result) == ESP_OK && result.rssi > CONFIG_MODEM_RSSI_THRESHOLD && result.rssi < 99 && result.ber <= 99,
                                 !esp_modem_dte_is_connected(dte_drv));
             ESP_GOTO_ON_FALSE(result.rssi > CONFIG_MODEM_RSSI_THRESHOLD && result.rssi < 99 && result.ber <= 99,

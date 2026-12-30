@@ -1,62 +1,113 @@
 #include "config.h"
 #include <string.h>
 
-// The file is stored as raw UTF-8 bytes. Erased flash (0xff) marks its end.
+typedef struct {
+    bool ssid, password, apn, channel, clients;
+} seen_fields_t;
+
+static bool set_field(hotspot_config_t *cfg, seen_fields_t *seen, const char *key,
+                      const char *value)
+{
+    size_t length = strlen(value);
+    if (length && (value[0] == ' ' || value[length - 1] == ' ')) {
+        return false;
+    }
+
+    if (strcmp(key, "ssid") == 0) {
+        if (seen->ssid || !length || length >= sizeof(cfg->ssid)) {
+            return false;
+        }
+        for (size_t i = 0; i < length; i++) {
+            if ((unsigned char)value[i] < 32 || value[i] == 127) {
+                return false;
+            }
+        }
+        memcpy(cfg->ssid, value, length + 1);
+        seen->ssid = true;
+    } else if (strcmp(key, "password") == 0) {
+        if (seen->password || length < 8 || length >= sizeof(cfg->password)) {
+            return false;
+        }
+        for (size_t i = 0; i < length; i++) {
+            if (value[i] < 32 || value[i] > 126) {
+                return false;
+            }
+        }
+        memcpy(cfg->password, value, length + 1);
+        seen->password = true;
+    } else if (strcmp(key, "apn") == 0) {
+        const char *allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-";
+        if (seen->apn || length >= sizeof(cfg->apn) || strspn(value, allowed) != length) {
+            return false;
+        }
+        memcpy(cfg->apn, value, length + 1);
+        seen->apn = true;
+    } else if (strcmp(key, "channel") == 0) {
+        if (seen->channel) {
+            return false;
+        }
+        if (strcmp(value, "1") == 0) {
+            cfg->channel = 1;
+        } else if (strcmp(value, "6") == 0) {
+            cfg->channel = 6;
+        } else if (strcmp(value, "11") == 0) {
+            cfg->channel = 11;
+        } else {
+            return false;
+        }
+        seen->channel = true;
+    } else if (strcmp(key, "clients") == 0) {
+        if (seen->clients || length != 1 || *value < '1' || *value > '4') {
+            return false;
+        }
+        cfg->clients = *value - '0';
+        seen->clients = true;
+    } else {
+        return false;
+    }
+    return true;
+}
+
 bool parse_config(const unsigned char *raw, size_t size, hotspot_config_t *out)
 {
-    char buf[CONFIG_LIMIT + 1];
-    size_t n = 0;
-    memset(out, 0, sizeof(*out));
-    out->channel = 6;
-    out->clients = 4;
-    while (n < size && raw[n] != 0xff) {
-        if (n == CONFIG_LIMIT || raw[n] == 0) return false;
-        buf[n] = raw[n];
-        n++;
+    // Erased flash (0xff) marks the end of the file. Reject embedded NULs.
+    char text[CONFIG_LIMIT + 1];
+    size_t length = 0;
+    while (length < size && raw[length] != 0xff) {
+        if (length == CONFIG_LIMIT || raw[length] == 0) {
+            return false;
+        }
+        text[length] = raw[length];
+        length++;
     }
-    buf[n] = 0;
-    char *p = buf;
-    if (n >= 3 && !memcmp(buf, "\xef\xbb\xbf", 3)) p += 3;
-    unsigned seen = 0;
-    while (*p) {
-        char *line = p;
-        p += strcspn(p, "\r\n");
-        if (*p) *p++ = 0;
-        if (!*line || *line == '#') continue;
-        char *value = strchr(line, '=');
-        if (!value) return false;
-        *value++ = 0;
-        size_t len = strlen(value);
-        if (len && (value[0] == ' ' || value[len-1] == ' ')) return false;
-        if (!strcmp(line, "ssid")) {
-            if ((seen & 1) || !len || len >= sizeof(out->ssid)) return false;
-            for (size_t i = 0; i < len; i++)
-                if ((unsigned char)value[i] < 32 || value[i] == 127) return false;
-            memcpy(out->ssid, value, len);
-            seen |= 1;
-        } else if (!strcmp(line, "password")) {
-            if ((seen & 2) || len < 8 || len >= sizeof(out->password)) return false;
-            for (size_t i = 0; i < len; i++)
-                if (value[i] < 32 || value[i] > 126) return false;
-            memcpy(out->password, value, len);
-            seen |= 2;
-        } else if (!strcmp(line, "apn")) {
-            if ((seen & 4) || len >= sizeof(out->apn) ||
-                strspn(value, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-") != len) return false;
-            memcpy(out->apn, value, len);
-            seen |= 4;
-        } else if (!strcmp(line, "channel")) {
-            if (seen & 8) return false;
-            if (!strcmp(value, "1")) out->channel = 1;
-            else if (!strcmp(value, "6")) out->channel = 6;
-            else if (!strcmp(value, "11")) out->channel = 11;
-            else return false;
-            seen |= 8;
-        } else if (!strcmp(line, "clients")) {
-            if ((seen & 16) || len != 1 || *value < '1' || *value > '4') return false;
-            out->clients = *value - '0';
-            seen |= 16;
-        } else return false;
+    text[length] = '\0';
+
+    *out = (hotspot_config_t){.channel = 6, .clients = 4};
+    seen_fields_t seen = {0};
+    char *next = text;
+    if (length >= 3 && memcmp(text, "\xef\xbb\xbf", 3) == 0) {
+        next += 3; // UTF-8 BOM
     }
-    return (seen & 3) == 3;
+
+    while (*next) {
+        char *line = next;
+        next += strcspn(line, "\r\n");
+        if (*next) {
+            *next++ = '\0';
+        }
+        if (!*line || *line == '#') {
+            continue;
+        }
+
+        // Only the first '=' separates the key. Passwords may contain '='.
+        char *separator = strchr(line, '=');
+        if (!separator) {
+            return false;
+        }
+        *separator = '\0';
+        if (!set_field(out, &seen, line, separator + 1)) {
+            return false;
+        }
+    }
+    return seen.ssid && seen.password;
 }

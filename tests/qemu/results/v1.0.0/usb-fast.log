@@ -1,0 +1,228 @@
+CASE usb-fast instrumented c5c67398243fbe1174fc62ffed65e8f5ceb0ce2d07b7ec3112a0d1d05eb478c7
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1480
+load:0x403c8700,len:0xc88
+load:0x403cb700,len:0x2eb4
+entry 0x403c8900
+I (30) boot: ESP-IDF v5.5.7 2nd stage bootloader
+I (36) boot: chip revision: v0.3
+I (37) boot.esp32s3: Boot SPI Speed : 80MHz
+I (39) boot.esp32s3: SPI Mode       : SLOW READ
+I (39) boot.esp32s3: SPI Flash Size : 16MB
+I (45) boot: Partition Table:
+I (45) boot: ## Label            Usage          Type ST Offset   Length
+I (45) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (45) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (47) boot:  2 factory          factory app      00 00 00010000 002f0000
+I (47) boot:  3 hotspot          Unknown data     01 40 00300000 00001000
+I (50) esp_image: segment 0: paddr=00010020 vaddr=3c050020 size=16adch ( 92892) map
+I (60) esp_image: segment 1: paddr=00026b04 vaddr=3fc95c00 size=03ef8h ( 16120) load
+I (62) esp_image: segment 2: paddr=0002aa04 vaddr=40374000 size=05614h ( 22036) load
+I (67) esp_image: segment 3: paddr=00030020 vaddr=42000020 size=4f278h (324216) map
+I (96) esp_image: segment 4: paddr=0007f2a0 vaddr=40379614 size=0c4e0h ( 50400) load
+I (102) esp_image: segment 5: paddr=0008b788 vaddr=50000000 size=00020h (    32) load
+I (103) boot: Loaded app from partition at offset 0x10000
+W (237) rtcinit: o_code calibration fail
+
+I (122) cpu_start: Multicore app
+I (137) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (137) cpu_start: Pro cpu start user code
+I (138) cpu_start: cpu freq: 240000000 Hz
+I (138) app_init: Application information:
+I (138) app_init: Project name:     aiways_sim
+I (138) app_init: App version:      6f2f9eb
+I (138) app_init: ELF file SHA256:  dd1d664ee...
+I (138) app_init: ESP-IDF:          v5.5.7
+I (138) efuse_init: Min chip rev:     v0.0
+I (138) efuse_init: Max chip rev:     v0.99
+I (138) efuse_init: Chip rev:         v0.3
+I (138) heap_init: Initializing. RAM available for dynamic allocation:
+I (139) heap_init: At 3FC9BC90 len 0004DA80 (310 KiB): RAM
+I (139) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (139) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (139) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (143) spi_flash: detected chip: issi
+I (143) spi_flash: flash io: dio
+I (143) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (144) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (147) main_task: Started on CPU0
+I (156) main_task: Calling app_main()
+I (297) modem_board: iot_usbh_modem, version: 2.2.0
+I (298) iot_eth: IoT ETH Version: 1.1.0
+I (301) esp-modem-dte: USB PPP network interface init success
+I (304) hotspot: Waiting for A7670E USB and LTE. Check 4G ON, USB OFF and SIM PIN.
+HOST X
+I (307) esp-modem-dte: USB CDC device connected, VID: 0x1e0e, PID: 0x1234
+I (307) esp-modem-dte: No matched USB Modem found, ignore this connection
+HOST D
+I (311) esp-modem-dte: USB CDC device connected, VID: 0x1e0e, PID: 0x9011
+I (311) esp-modem-dte: Matched USB Modem: "SIMCom A7670E", Modem Interface: 5, AT Interface: -1
+I (311) modem_board: DTE connected
+I (311) modem_board: Handling stage = STAGE_SYNC
+WIRE M41540d0a
+AT request AT
+HOST M41540d0d0a4f4b0d0a
+WIRE M415445310d0a
+AT request ATE1
+HOST M415445310d0d0a4f4b0d0a
+WIRE M41542b43474d490d0a
+AT request AT+CGMI
+HOST M41542b43474d490d0d0a53494d434f4d20494e434f52504f52415445440d0a0d0a4f4b0d0a
+I (326) modem_board: Modem manufacturer ID: SIMCOM INCORPORATED
+WIRE M41542b43474d4d0d0a
+AT request AT+CGMM
+HOST M41542b43474d4d0d0d0a4137363730450d0a0d0a4f4b0d0a
+I (336) modem_board: Modem module ID: A7670E
+WIRE M41542b43474d520d0a
+AT request AT+CGMR
+HOST M41542b43474d520d0d0a4137363730452d546573740d0a0d0a4f4b0d0a
+I (339) modem_board: Modem revision ID: A7670E-Test
+I (339) modem_board: Modem auto connect enabled, starting PPP...
+I (439) modem_board: Handling stage = STAGE_START_PPP
+I (439) modem_board: Check SIM card state...
+WIRE M41542b4350494e3f0d0a
+AT request AT+CPIN?
+HOST M41542b4350494e3f0d0d0a2b4350494e3a2052454144590d0a0d0a4f4b0d0a
+I (443) modem_board: Check signal quality...
+WIRE M41542b4353510d0a
+AT request AT+CSQ
+HOST M41542b4353510d0d0a2b4353513a2032312c39390d0a0d0a4f4b0d0a
+WIRE M41542b434744434f4e543f0d0a
+AT request AT+CGDCONT?
+HOST M41542b434744434f4e543f0d0d0a2b434744434f4e543a20312c224950222c2264656661756c74222c22302e302e302e30222c302c300d0a0d0a4f4b0d0a
+I (463) modem_board: PDP context: "+CGDCONT: 1,"IP","default","0.0.0.0",0,0"
+I (463) modem_board: Check network registration...
+WIRE M41542b43455245473f0d0a
+AT request AT+CEREG?
+HOST M41542b43455245473f0d0d0a2b43455245473a20302c310d0a0d0a4f4b0d0a
+I (469) modem_board: Check PDP context...
+I (474) modem_board: Set PDP context: cid=1, type=IP, apn=test.example
+WIRE M41542b434744434f4e543d312c224950222c22746573742e6578616d706c65220d0a
+AT request AT+CGDCONT=1,"IP","test.example"
+HOST M41542b434744434f4e543d312c224950222c22746573742e6578616d706c65220d0d0a4f4b0d0a
+WIRE M41542b434744434f4e543f0d0a
+AT request AT+CGDCONT?
+HOST M41542b434744434f4e543f0d0d0a2b434744434f4e543a20312c224950222c22746573742e6578616d706c65222c22302e302e302e30222c302c300d0a0d0a4f4b0d0a
+I (497) modem_board: PDP context after setup: "+CGDCONT: 1,"IP","test.example","0.0.0.0",0,0"
+I (501) modem_board: PPP Dial up...
+WIRE M4154442a39392a2a2a31230d0a
+AT request ATD*99***1#
+HOST M4154442a39392a2a2a31230d0d0a434f4e4e4543540d0a
+W (1102) iot_eth: Ethernet link is down, drop packet
+I (1102) iot_eth: Ethernet link up
+W (1114) iot_eth: Driver does not support get_addr
+I (1211) modem_board: Handling stage = STAGE_RUNNING
+I (1211) modem_board: Modem is running
+WIRE M7eff7d23c0217d217d217d207d347d227d267d207d207d207d207d257d2648787d2fda7d277d227d287d22d47d387e
+PPP 0xc021 1 1 020600000000050648780fda07020802
+HOST M7eff7d23c0217d216f7d207d2a7d257d267d32345678f6ca7e
+HOST M7eff7d23c0217d227d217d207d347d227d267d207d207d207d207d257d2648787d2fda7d277d227d287d223f717e
+WIRE M7eff7d23c0217d226f7d207d2a7d257d267d323456789fbe7e
+PPP 0xc021 2 111 050612345678
+WIRE M7eff7d2380217d217d217d207d3c7d227d267d202d7d2f7d217d237d267d207d207d207d20817d267d207d207d207d20837d267d207d207d207d20557d357e
+PPP 0x8021 1 1 0206002d0f01030600000000810600000000830600000000
+HOST M7eff7d2380217d21707d207d2a7d237d267d2a7d377d207d21974f7e
+HOST M7eff7d2380217d247d217d207d2a7d227d267d202d7d2f7d2186de7e
+WIRE M7eff7d2380217d22707d207d2a7d237d267d2a7d377d207d21fe3b7e
+PPP 0x8021 2 112 03060a170001
+WIRE M7eff7d2380217d217d227d207d367d237d267d207d207d207d20817d267d207d207d207d20837d267d207d207d207d20da827e
+PPP 0x8021 1 2 030600000000810600000000830600000000
+HOST M7eff7d2380217d237d227d207d367d237d267d2a7d377d207d22817d26cb7d207135837d26cb7d2071367a427e
+WIRE M7eff7d2380217d217d237d207d367d237d267d2a7d377d207d22817d26cb7d207135837d26cb7d207136bd2f7e
+PPP 0x8021 1 3 03060a1700028106cb0071358306cb007136
+HOST M7eff7d2380217d227d237d207d367d237d267d2a7d377d207d22817d26cb7d207135837d26cb7d2071364bdc7e
+I (7130) iot_eth.netif_glue: netif "USB PPP" Got IP Address
+I (7130) iot_eth.netif_glue: ~~~~~~~~~~~
+I (7130) iot_eth.netif_glue: ETHIP:10.23.0.2
+I (7130) iot_eth.netif_glue: ETHMASK:255.255.255.255
+I (7131) iot_eth.netif_glue: ETHGW:10.23.0.1
+I (7131) esp-netif_lwip-ppp: USB PPP: Connected
+I (7132) iot_eth.netif_glue: Main DNS: 203.0.113.53
+I (7132) iot_eth.netif_glue: Backup DNS: 203.0.113.54
+I (7132) iot_eth.netif_glue: ~~~~~~~~~~~
+SIM AP settings checked: WPA2, channel 11, 3 clients
+I (7134) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (7136) hotspot: Hotspot ready. IPv4 forwarding and NAPT enabled.
+HOST U
+I (7137) modem_board: DTE disconnected
+I (7138) modem_board: Handling stage = STAGE_STOP_PPP
+WIRE M7eff7d23c0217d257d227d207d3055736572207265717565737453337e
+I (7438) iot_eth: Ethernet link down
+I (7639) modem_board: Handling stage = STAGE_DTE_LOSS
+I (7639) modem_board: Modem DTE loss, ...
+HOST D
+I (9642) esp-modem-dte: USB CDC device connected, VID: 0x1e0e, PID: 0x9011
+I (9642) esp-modem-dte: Matched USB Modem: "SIMCom A7670E", Modem Interface: 5, AT Interface: -1
+I (9642) modem_board: DTE connected
+I (9645) modem_board: Handling stage = STAGE_SYNC
+WIRE M41540d0a
+AT request AT
+HOST M41540d0d0a4f4b0d0a
+WIRE M415445310d0a
+AT request ATE1
+HOST M415445310d0d0a4f4b0d0a
+WIRE M41542b43474d490d0a
+AT request AT+CGMI
+HOST M41542b43474d490d0d0a53494d434f4d20494e434f52504f52415445440d0a0d0a4f4b0d0a
+I (9660) modem_board: Modem manufacturer ID: SIMCOM INCORPORATED
+WIRE M41542b43474d4d0d0a
+AT request AT+CGMM
+HOST M41542b43474d4d0d0d0a4137363730450d0a0d0a4f4b0d0a
+I (9664) modem_board: Modem module ID: A7670E
+WIRE M41542b43474d520d0a
+AT request AT+CGMR
+HOST M41542b43474d520d0d0a4137363730452d546573740d0a0d0a4f4b0d0a
+I (9669) modem_board: Modem revision ID: A7670E-Test
+I (9669) modem_board: Modem auto connect enabled, starting PPP...
+I (9770) modem_board: Handling stage = STAGE_START_PPP
+I (9770) modem_board: Check SIM card state...
+WIRE M41542b4350494e3f0d0a
+AT request AT+CPIN?
+HOST M41542b4350494e3f0d0d0a2b4350494e3a2052454144590d0a0d0a4f4b0d0a
+I (9774) modem_board: Check signal quality...
+WIRE M41542b4353510d0a
+AT request AT+CSQ
+HOST M41542b4353510d0d0a2b4353513a2032312c39390d0a0d0a4f4b0d0a
+WIRE M41542b434744434f4e543f0d0a
+AT request AT+CGDCONT?
+HOST M41542b434744434f4e543f0d0d0a2b434744434f4e543a20312c224950222c2264656661756c74222c22302e302e302e30222c302c300d0a0d0a4f4b0d0a
+I (9788) modem_board: PDP context: "+CGDCONT: 1,"IP","default","0.0.0.0",0,0"
+I (9788) modem_board: Check network registration...
+WIRE M41542b43455245473f0d0a
+AT request AT+CEREG?
+HOST M41542b43455245473f0d0d0a2b43455245473a20302c310d0a0d0a4f4b0d0a
+I (9789) modem_board: Check PDP context...
+I (9789) modem_board: Set PDP context: cid=1, type=IP, apn=test.example
+WIRE M41542b434744434f4e543d312c224950222c22746573742e6578616d706c65220d0a
+AT request AT+CGDCONT=1,"IP","test.example"
+HOST M41542b434744434f4e543d312c224950222c22746573742e6578616d706c65220d0d0a4f4b0d0a
+WIRE M41542b434744434f4e543f0d0a
+AT request AT+CGDCONT?
+HOST M41542b434744434f4e543f0d0d0a2b434744434f4e543a20312c224950222c22746573742e6578616d706c65222c22302e302e302e30222c302c300d0a0d0a4f4b0d0a
+I (9808) modem_board: PDP context after setup: "+CGDCONT: 1,"IP","test.example","0.0.0.0",0,0"
+I (9808) modem_board: PPP Dial up...
+WIRE M4154442a39392a2a2a31230d0a
+AT request ATD*99***1#
+HOST M4154442a39392a2a2a31230d0d0a434f4e4e4543540d0a
+I (10410) iot_eth: Ethernet link up
+E (10410) esp-netif_lwip-ppp: esp_netif_start_ppp: PPP connection cannot be started
+W (10411) iot_eth: Driver does not support get_addr
+I (10411) iot_eth.netif_glue: netif "USB PPP" Got IP Address
+I (10411) iot_eth.netif_glue: ~~~~~~~~~~~
+I (10411) iot_eth.netif_glue: ETHIP:10.23.0.2
+I (10411) iot_eth.netif_glue: ETHMASK:255.255.255.255
+I (10412) iot_eth.netif_glue: ETHGW:10.23.0.1
+I (10412) iot_eth.netif_glue: Main DNS: 0.0.0.0
+I (10412) iot_eth.netif_glue: Backup DNS: 0.0.0.0
+I (10412) iot_eth.netif_glue: ~~~~~~~~~~~
+I (10511) modem_board: Handling stage = STAGE_RUNNING
+I (10511) modem_board: Modem is running
+WIRE M7eff7d23c0217d257d237d207d30557365722072657175657374797b7e
+HOST M7eff7d23c0217d267d237d207d2448577e
+I (13143) esp-netif_lwip-ppp: USB PPP: User interrupt
+REPRODUCED: no new modem traffic or PPP connection for 5 s after close

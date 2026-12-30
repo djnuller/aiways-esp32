@@ -8,6 +8,14 @@ Et 2,4 GHz WPA2-hotspot til **Waveshare ESP32-S3-A7670E-4G med 16 MB flash**. US
 
 **Beta.** Koden er bygget, og filformatet og installationslogikken er testet i software. Der mangler en fysisk test af USB-overførsel, modem og internetdeling. Dette er selvstændig firmware uden Waveshares adminside og RGB-status. Den er ikke til SIM7670G.
 
+## Version 1.0.1
+
+Hvis USB-modemmet forsvinder under drift, genstarter ESP32 efter fem sekunder. Det fik forbindelsen tilbage i testen med hurtig gentilslutning. Wi-Fi afbrydes kortvarigt for alle enheder.
+
+**Opgradering fra 1.0.0** kræver **Full install**. Hav SSID, kodeord og APN klar, eller indlæs en gemt config.txt før installationen. Settings only kræver samme firmwareversion.
+
+[Simulator og vejledning](tests/qemu/) · [Testresultater og logfiler](tests/qemu/results/)
+
 ## Installation
 
 1. Tag sikkerhedskopi af det eksisterende program og data, hvis de skal bevares. Full install overskriver ESP32-program, partitionstabel og indstillinger.

@@ -1,0 +1,93 @@
+CASE pin instrumented 0ae58acada82c7cf51f8b550dd0657517c08ed9c70493da1140cb686e5e707a9
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1480
+load:0x403c8700,len:0xc88
+load:0x403cb700,len:0x2eb4
+entry 0x403c8900
+I (13) boot: ESP-IDF v5.5.7 2nd stage bootloader
+I (14) boot: chip revision: v0.3
+I (15) boot.esp32s3: Boot SPI Speed : 80MHz
+I (15) boot.esp32s3: SPI Mode       : SLOW READ
+I (15) boot.esp32s3: SPI Flash Size : 16MB
+I (17) boot: Partition Table:
+I (17) boot: ## Label            Usage          Type ST Offset   Length
+I (17) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (18) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (18) boot:  2 factory          factory app      00 00 00010000 002f0000
+I (18) boot:  3 hotspot          Unknown data     01 40 00300000 00001000
+I (18) esp_image: segment 0: paddr=00010020 vaddr=3c050020 size=172bch ( 94908) map
+I (23) esp_image: segment 1: paddr=000272e4 vaddr=3fc95c00 size=04004h ( 16388) load
+I (24) esp_image: segment 2: paddr=0002b2f0 vaddr=40374000 size=04d28h ( 19752) load
+I (25) esp_image: segment 3: paddr=00030020 vaddr=42000020 size=4f2d0h (324304) map
+I (43) esp_image: segment 4: paddr=0007f2f8 vaddr=40378d28 size=0cdcch ( 52684) load
+I (46) esp_image: segment 5: paddr=0008c0cc vaddr=50000000 size=00020h (    32) load
+I (46) boot: Loaded app from partition at offset 0x10000
+W (108) rtcinit: o_code calibration fail
+
+I (56) cpu_start: Multicore app
+I (65) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (66) cpu_start: Pro cpu start user code
+I (66) cpu_start: cpu freq: 240000000 Hz
+I (66) app_init: Application information:
+I (66) app_init: Project name:     aiways_sim
+I (66) app_init: App version:      1.0.1-sim
+I (66) app_init: ELF file SHA256:  b0f40eb55...
+I (66) app_init: ESP-IDF:          v5.5.7
+I (66) efuse_init: Min chip rev:     v0.0
+I (66) efuse_init: Max chip rev:     v0.99
+I (66) efuse_init: Chip rev:         v0.3
+I (66) heap_init: Initializing. RAM available for dynamic allocation:
+I (66) heap_init: At 3FC9BCD8 len 0004DA38 (310 KiB): RAM
+I (66) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (66) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (66) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (67) spi_flash: detected chip: issi
+I (67) spi_flash: flash io: dio
+I (68) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (68) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (68) main_task: Started on CPU0
+I (72) main_task: Calling app_main()
+I (86) modem_board: iot_usbh_modem, version: 2.2.0
+I (86) iot_eth: IoT ETH Version: 1.1.0
+I (87) esp-modem-dte: USB PPP network interface init success
+I (89) hotspot: Waiting for A7670E USB and LTE. Check 4G ON, USB OFF and SIM PIN.
+HOST X
+I (90) esp-modem-dte: USB CDC device connected, VID: 0x1e0e, PID: 0x1234
+I (91) esp-modem-dte: No matched USB Modem found, ignore this connection
+HOST D
+I (93) esp-modem-dte: USB CDC device connected, VID: 0x1e0e, PID: 0x9011
+I (93) esp-modem-dte: Matched USB Modem: "SIMCom A7670E", Modem Interface: 5, AT Interface: -1
+I (93) modem_board: DTE connected
+I (94) modem_board: Handling stage = STAGE_SYNC
+WIRE M41540d0a
+AT request AT
+HOST M41540d0d0a4f4b0d0a
+WIRE M415445310d0a
+AT request ATE1
+HOST M415445310d0d0a4f4b0d0a
+WIRE M41542b43474d490d0a
+AT request AT+CGMI
+HOST M41542b43474d490d0d0a53494d434f4d20494e434f52504f52415445440d0a0d0a4f4b0d0a
+I (106) modem_board: Modem manufacturer ID: SIMCOM INCORPORATED
+WIRE M41542b43474d4d0d0a
+AT request AT+CGMM
+HOST M41542b43474d4d0d0d0a4137363730450d0a0d0a4f4b0d0a
+I (109) modem_board: Modem module ID: A7670E
+WIRE M41542b43474d520d0a
+AT request AT+CGMR
+HOST M41542b43474d520d0d0a4137363730452d546573740d0a0d0a4f4b0d0a
+I (112) modem_board: Modem revision ID: A7670E-Test
+I (113) modem_board: Modem auto connect enabled, starting PPP...
+I (213) modem_board: Handling stage = STAGE_START_PPP
+I (213) modem_board: Check SIM card state...
+WIRE M41542b4350494e3f0d0a
+AT request AT+CPIN?
+HOST M41542b4350494e3f0d0d0a2b4350494e3a2053494d2050494e0d0a0d0a4f4b0d0a
+W (218) modem_board: Retry 1/12 failed. Retrying in 2000 milliseconds...
+WIRE M41542b4350494e3f0d0a
+CHECKS COMPLETE pin

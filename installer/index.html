@@ -1,78 +1,280 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
-<meta name="referrer" content="no-referrer">
-<meta http-equiv="x-dns-prefetch-control" content="off">
-<title>Aiways · 4G Wi-Fi hotspot for ESP32-S3</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23132824'/%3E%3Cpath stroke='%2395f9af' stroke-width='4' d='M8 24v-6m8 6V12m8 12V6'/%3E%3C/svg%3E">
-<style>@@CSS@@</style>
-</head>
-<body>
-<header><nav>
-<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#132824"/><path d="M10 26v-6m8 6V14m8 12V8" stroke="#90f6ad" stroke-width="4"/></svg>Aiways <small>ESP32</small></div>
-<a class="git" href="https://github.com/djnuller/aiways-esp32" target="_blank" rel="noreferrer">Source on GitHub <span aria-hidden="true">↗</span></a>
-</nav></header>
-<main>
-<section class="intro">
-<div class="eyebrow"><i></i> WAVESHARE · ESP32-S3-A7670E-4G</div>
-<h1>4G to Wi-Fi<span>.</span></h1>
-<p class="lead">Turn your board into a portable hotspot. Choose a Wi-Fi name and password, then install over USB.</p>
-<div class="art">@@BOARD@@</div>
-<h2>Before you start</h2>
-<ol>
-<li>Power off the board. Connect the LTE antenna and insert an active data SIM with the PIN lock disabled.</li>
-<li>For USB installation, set <b>CAM OFF</b>, <b>HUB ON</b>, <b>4G ON</b> and <b>USB OFF</b>. Turn HUB off after installation. <a href="#dipTitle">Check switches ↓</a></li>
-<li>Use a USB-C data cable and desktop Chrome or Edge. Select the ESP32 UART port when prompted.</li>
-</ol>
-<section class="dip" aria-labelledby="dipTitle">
-<h2 id="dipTitle">DIP switch guide</h2>
-<p>Power off first. Move the physical switches by hand. This diagram cannot read or change your board.</p>
-<div class="switch" role="group" aria-label="Switch presets">
-<button id="hotspot" aria-pressed="true">Hotspot use</button>
-<button id="usbSetup" aria-pressed="false">USB installation</button>
-</div>
-<div class="dipBoard" role="group" aria-label="Match the switches on the back of your board">
-<div class="orientation"><span>ON ↑</span><span>OFF ↓</span></div>
-<button role="switch" aria-checked="false" aria-label="1 CAM" data-pin="CAM"><b>1 CAM</b><i></i><span>OFF</span></button>
-<button role="switch" aria-checked="false" aria-label="2 HUB" data-pin="HUB"><b>2 HUB</b><i></i><span>OFF</span></button>
-<button role="switch" aria-checked="true" aria-label="3 4G" data-pin="4G"><b>3 4G</b><i></i><span>ON</span></button>
-<button role="switch" aria-checked="false" aria-label="4 USB" data-pin="USB"><b>4 USB</b><i></i><span>OFF</span></button>
-</div>
-<p class="hint">Tap a switch to match your board. Up is toward the ON marking. Follow the printed labels if the layout differs.</p>
-<p id="dipStatus" role="status"></p>
-</section>
-<div class="guides"><a href="https://github.com/djnuller/aiways-esp32#installation" target="_blank" rel="noreferrer">English guide ↗</a><a href="https://github.com/djnuller/aiways-esp32/blob/main/README.da.md" lang="da" target="_blank" rel="noreferrer">Dansk vejledning ↗</a></div>
-</section>
-<section class="panel" aria-labelledby="heading">
-<div class="title"><h2 id="heading">Your hotspot</h2><span class="version">v1.0.0 · Beta</span></div>
-<div class="switch" role="group" aria-label="Installation mode">
-<button id="full" aria-pressed="true">Full install</button><button id="update" aria-pressed="false">Settings only</button>
-</div>
-<fieldset id="fields">
-<div class="label"><label for="ssid">Network name (SSID)</label><small id="count"></small></div>
-<input id="ssid" value="Aiways-4G" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64">
-<div class="label"><label for="password">Wi-Fi password</label><button class="link" id="random">Generate password</button></div>
-<div class="pass"><input id="password" type="password" placeholder="8–63 characters" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64"><button id="eye" aria-label="Show password"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3l18 18" hidden="hidden"/></svg></button></div>
-<div class="label"><label for="apn">Carrier APN</label><small>Optional</small></div>
-<input id="apn" placeholder="Keep current modem setting" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="101">
-<details id="more"><summary>More settings</summary>
-<div class="grid"><div><label for="channel">Channel · 2.4 GHz</label><select id="channel"><option>1</option><option selected>6</option><option>11</option></select></div>
-<div><label for="clients">Max. devices</label><select id="clients"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div></div>
-<div class="files"><button id="open" class="link">Load config.txt</button><button id="save" class="link">Save config.txt ↓</button><input id="file" type="file" accept=".txt" hidden></div>
-<small>Keep this file private. It contains your password in plain text.</small>
-</details>
-</fieldset>
-<p id="notice">Replaces the current ESP32 firmware. For the A7670E model only. This beta still needs testing on a physical board.</p>
-<button class="primary" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V3m-3 3 3-3 3 3M5 10v3l7 4 7-4V9"/><circle cx="12" cy="20" r="2"/><circle cx="5" cy="9" r="1.5"/><path d="M17.5 6h3v3h-3z"/></svg><span id="action">Install via USB</span></button>
-<progress id="progress" max="100" value="0" hidden></progress>
-<p role="status" id="msg" hidden></p>
-<div class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg><div><strong>Your settings stay local</strong><small>No cookies, analytics or uploads. Settings go directly to your board over USB.</small></div></div>
-</section>
-</main>
-<footer><div><strong>Aiways</strong> · Made with Astra 6.3-high</div><div><button id="bin" class="link">Firmware.bin ↓</button><a href="https://github.com/djnuller/aiways-esp32/releases/latest" rel="noreferrer" target="_blank">Offline kit ↗</a><a href="https://github.com/djnuller/aiways-esp32#privacy" target="_blank" rel="noreferrer">Privacy ↗</a></div></footer>
-<noscript>Enable JavaScript to install over USB.</noscript>
-<script>@@JS@@</script>
-</body></html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <meta http-equiv="x-dns-prefetch-control" content="off" />
+    <title>Aiways · 4G Wi-Fi hotspot for ESP32-S3</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23132824'/%3E%3Cpath stroke='%2395f9af' stroke-width='4' d='M8 24v-6m8 6V12m8 12V6'/%3E%3C/svg%3E"
+    />
+    <style>
+      @@CSS@@
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <div class="brand">
+          <svg viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#132824" />
+            <path d="M10 26v-6m8 6V14m8 12V8" stroke="#90f6ad" stroke-width="4" />
+          </svg>
+          Aiways
+          <small>ESP32</small>
+        </div>
+        <a
+          class="git"
+          href="https://github.com/djnuller/aiways-esp32"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Source on GitHub
+          <span aria-hidden="true">↗</span>
+        </a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">
+          <i></i>
+          WAVESHARE · ESP32-S3-A7670E-4G
+        </div>
+        <h1>4G to Wi-Fi<span>.</span></h1>
+        <p class="lead">
+          Turn your board into a portable hotspot. Choose a Wi-Fi name and password, then install
+          over USB.
+        </p>
+        <div class="art">@@BOARD@@</div>
+        <h2>Before you start</h2>
+        <ol>
+          <li>
+            Power off the board. Connect the LTE antenna and insert an active data SIM with the PIN
+            lock disabled.
+          </li>
+          <li>
+            For USB installation, set <b>CAM OFF</b>, <b>HUB ON</b>, <b>4G ON</b> and
+            <b>USB OFF</b>. Turn HUB off after installation.
+            <a href="#dipTitle">Check switches ↓</a>
+          </li>
+          <li>
+            Use a USB-C data cable and desktop Chrome or Edge. Select the ESP32 UART port when
+            prompted.
+          </li>
+        </ol>
+        <section class="dip" aria-labelledby="dipTitle">
+          <h2 id="dipTitle">DIP switch guide</h2>
+          <p>
+            Power off first. Move the physical switches by hand. This diagram cannot read or change
+            your board.
+          </p>
+          <div class="switch" role="group" aria-label="Switch presets">
+            <button id="hotspot" aria-pressed="true">Hotspot use</button>
+            <button id="usbSetup" aria-pressed="false">USB installation</button>
+          </div>
+          <div
+            class="dipBoard"
+            role="group"
+            aria-label="Match the switches on the back of your board"
+          >
+            <div class="orientation">
+              <span>ON ↑</span>
+              <span>OFF ↓</span>
+            </div>
+            <button role="switch" aria-checked="false" aria-label="1 CAM" data-pin="CAM">
+              <b>1 CAM</b>
+              <i></i>
+              <span>OFF</span>
+            </button>
+            <button role="switch" aria-checked="false" aria-label="2 HUB" data-pin="HUB">
+              <b>2 HUB</b>
+              <i></i>
+              <span>OFF</span>
+            </button>
+            <button role="switch" aria-checked="true" aria-label="3 4G" data-pin="4G">
+              <b>3 4G</b>
+              <i></i>
+              <span>ON</span>
+            </button>
+            <button role="switch" aria-checked="false" aria-label="4 USB" data-pin="USB">
+              <b>4 USB</b>
+              <i></i>
+              <span>OFF</span>
+            </button>
+          </div>
+          <p class="hint">
+            Tap a switch to match your board. Up is toward the ON marking. Follow the printed labels
+            if the layout differs.
+          </p>
+          <p id="dipStatus" role="status"></p>
+        </section>
+        <div class="guides">
+          <a
+            href="https://github.com/djnuller/aiways-esp32#installation"
+            target="_blank"
+            rel="noreferrer"
+          >
+            English guide ↗
+          </a>
+          <a
+            href="https://github.com/djnuller/aiways-esp32/blob/main/README.da.md"
+            lang="da"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Dansk vejledning ↗
+          </a>
+          <a
+            href="https://github.com/djnuller/aiways-esp32/tree/v@@VERSION@@/tests/qemu"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Simulator &amp; tests ↗
+          </a>
+        </div>
+      </section>
+      <section class="panel" aria-labelledby="heading">
+        <div class="title">
+          <h2 id="heading">Your hotspot</h2>
+          <span class="version">v@@VERSION@@ · Beta</span>
+        </div>
+        <div class="switch" role="group" aria-label="Installation mode">
+          <button id="full" aria-pressed="true">Full install</button>
+          <button id="update" aria-pressed="false">Settings only</button>
+        </div>
+        <fieldset id="fields">
+          <div class="label">
+            <label for="ssid">Network name (SSID)</label>
+            <small id="count"></small>
+          </div>
+          <input
+            id="ssid"
+            value="Aiways-4G"
+            autocomplete="off"
+            spellcheck="false"
+            autocapitalize="off"
+            maxlength="64"
+          />
+          <div class="label">
+            <label for="password">Wi-Fi password</label>
+            <button class="link" id="random">Generate password</button>
+          </div>
+          <div class="pass">
+            <input
+              id="password"
+              type="password"
+              placeholder="8–63 characters"
+              autocomplete="off"
+              spellcheck="false"
+              autocapitalize="off"
+              maxlength="64"
+            />
+            <button id="eye" aria-label="Show password">
+              <svg viewBox="0 0 24 24">
+                <path d="M2 12Q12 -3 22 12Q12 27 2 12Z" />
+                <circle cx="12" cy="12" r="3" />
+                <path id="slash" d="M3 3l18 18" hidden="hidden" />
+              </svg>
+            </button>
+          </div>
+          <div class="label">
+            <label for="apn">Carrier APN</label>
+            <small>Optional</small>
+          </div>
+          <input
+            id="apn"
+            placeholder="Keep current modem setting"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            maxlength="101"
+          />
+          <details id="more">
+            <summary>More settings</summary>
+            <div class="grid">
+              <div>
+                <label for="channel">Channel · 2.4 GHz</label>
+                <select id="channel">
+                  <option>1</option>
+                  <option selected>6</option>
+                  <option>11</option>
+                </select>
+              </div>
+              <div>
+                <label for="clients">Max. devices</label>
+                <select id="clients">
+                  <option>1</option>
+                  <option>2</option>
+                  <option>3</option>
+                  <option selected>4</option>
+                </select>
+              </div>
+            </div>
+            <div class="files">
+              <button id="open" class="link">Load config.txt</button>
+              <button id="save" class="link">Save config.txt ↓</button>
+              <input id="file" type="file" accept=".txt" hidden />
+            </div>
+            <small>Keep this file private. It contains your password in plain text.</small>
+          </details>
+        </fieldset>
+        <p id="notice">
+          Replaces the current ESP32 firmware and settings. Choose Full install to upgrade from
+          v1.0.0. For the A7670E model only. This beta still needs testing on a physical board.
+        </p>
+        <button class="primary" id="go">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 19V3m-3 3 3-3 3 3M5 10v3l7 4 7-4V9" />
+            <circle cx="12" cy="20" r="2" />
+            <circle cx="5" cy="9" r="1.5" />
+            <path d="M17.5 6h3v3h-3z" />
+          </svg>
+          <span id="action">Install via USB</span>
+        </button>
+        <progress id="progress" max="100" value="0" hidden></progress>
+        <p role="status" id="msg" hidden></p>
+        <div class="privacy">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z" />
+            <path d="m8 12 3 3 5-6" />
+          </svg>
+          <div>
+            <strong>Your settings stay local</strong>
+            <small>
+              No cookies, analytics or uploads. Settings go directly to your board over USB.
+            </small>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div>
+        <strong>Aiways</strong>
+        · Made with Astra 6.3-high
+      </div>
+      <div>
+        <button id="bin" class="link">Firmware.bin ↓</button>
+        <a
+          href="https://github.com/djnuller/aiways-esp32/releases/latest"
+          rel="noreferrer"
+          target="_blank"
+        >
+          Offline kit ↗
+        </a>
+        <a href="https://github.com/djnuller/aiways-esp32#privacy" target="_blank" rel="noreferrer">
+          Privacy ↗
+        </a>
+      </div>
+    </footer>
+    <noscript>Enable JavaScript to install over USB.</noscript>
+    <script>
+      @@JS@@
+    </script>
+  </body>
+</html>

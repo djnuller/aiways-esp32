@@ -8,6 +8,14 @@ Turn a **Waveshare ESP32-S3-A7670E-4G with 16 MB of flash** into a portable Wi-F
 
 **Beta.** This project has been built and tested in software. USB flashing, modem behaviour and internet sharing still need testing on a physical board. This independent firmware has no Waveshare admin page or RGB status indicator. It does not support SIM7670G.
 
+## Version 1.0.1
+
+If the USB modem disconnects while the hotspot is running, the ESP32 schedules a restart after five seconds. This restores service in the simulated fast reconnect case. Wi-Fi clients briefly lose connectivity.
+
+**Upgrading from 1.0.0** requires **Full install**. Have your SSID, password and APN ready or load your saved config.txt before installing. Settings only requires a matching firmware version.
+
+[Simulator and instructions](tests/qemu/) · [Test report and logs](tests/qemu/results/)
+
 ## Installation
 
 1. Back up the current firmware and any settings you need. **Full install** overwrites the ESP32 program, partition table and settings.

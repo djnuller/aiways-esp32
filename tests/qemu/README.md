@@ -1,0 +1,36 @@
+# ESP32-S3 hotspot simulator
+
+[Results for v1.0.1](results/README.md) · [Raw logs](results/v1.0.1/) · [Earlier observations](results/v1.0.0/)
+
+Run on Linux without a board, SIM or public internet connection once the tools are installed. **Never flash sim.bin.** The three release cases use the unmodified firmware/firmware.bin. The remaining cases compile the same application with synthetic peripherals.
+
+## Run from the repository root
+
+Use ESP-IDF v5.5.7 for ESP32-S3 with the IDF Python environment (tested with Python 3.11 and esptool 4.14), CMake, Ninja, Git and Espressif QEMU for Xtensa. Set IDF_PATH to the installed IDF checkout. To add the emulator to an existing installation, run the following in Bash.
+
+```sh
+python3 "$IDF_PATH/tools/idf_tools.py" install qemu-xtensa
+. "$IDF_PATH/export.sh"
+qemu-system-xtensa --version
+# With CMake 4 use export CMAKE_POLICY_VERSION_MINIMUM=3.5
+sh tests/qemu/build.sh
+python tests/qemu/run.py
+python tests/qemu/run.py timeout
+```
+
+For a quick regression check, use `python tests/qemu/run.py usb-fast`. For release boot checks alone, skip building the simulator and run `python tests/qemu/run.py release-empty release-invalid release-valid`.
+
+Keep Python assertions enabled. Each case starts QEMU with disposable flash, test credentials, no network interface and the timer watchdog disabled. Fresh logs go to `.build/sim/<case>.log`. The committed results stay unchanged. Unexpected responses, missing recovery and failed assertions stop the runner. OBSERVED marks the USB boundary of the unmodified image.
+
+## Where to start reading
+
+- [run.py](run.py) defines the scenarios and success criteria.
+- [guest.py](guest.py) boots QEMU, reads the serial log and answers modem commands and PPP frames.
+- [clients.py](clients.py) handles DHCP, ARP, UDP port translation checks and a TCP/HTTP exchange.
+- [main/sim.c](main/sim.c) connects those test messages to the drivers. HOST and WIRE records travel over QEMU UART0. The virtual serial channel is independent of the physical board's USB routing.
+
+## Boundaries
+
+Espressif [lists Wi-Fi and USB as unavailable on the S3](https://github.com/espressif/esp-toolchain-docs/blob/main/qemu/README.md#supported-features). Linker wrappers in main/sim.c supply CDC callbacks and a synthetic AP interface. The Python peer implements a subset of A7670E AT responses and PPP. The real application, modem state machine, AT parser, ESP-NETIF and lwIP process these inputs. The tests do not model SIMCom firmware, radio hardware, USB enumeration, board switches, power, WPA2 authentication, carrier service, roaming policy or real throughput.
+
+The PPP peer uses [RFC 1662](https://www.rfc-editor.org/rfc/rfc1662), [IPCP](https://www.rfc-editor.org/rfc/rfc1332) and [IPCP DNS options](https://www.rfc-editor.org/rfc/rfc1877). The client tests implement selected [DHCP](https://www.rfc-editor.org/rfc/rfc2131) exchanges. These are targeted regression checks and provide no general protocol certification.

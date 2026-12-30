@@ -1,0 +1,11 @@
+cmake_minimum_required(VERSION 3.16)
+set(PROJECT_VER "1.0.1-sim")
+# Keep local checkout paths out of assertions in the shared application and drivers.
+get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+add_compile_options("-ffile-prefix-map=${REPO_ROOT}=.")
+set(EXTRA_COMPONENT_DIRS "${REPO_ROOT}/components")
+set(SDKCONFIG_DEFAULTS "${REPO_ROOT}/sdkconfig.defaults")
+set(PARTITION_TABLE_CUSTOM_FILENAME "partitions.csv")
+set(COMPONENTS main)
+include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+project(aiways_sim)

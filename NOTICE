@@ -1,4 +1,4 @@
-Aiways ESP32 • 1.0.0
+Aiways ESP32 • 1.0.1
 Project credit: Lavet med Astra 6.3-high
 Source: https://github.com/djnuller/aiways-esp32
 Original project code distributed under Apache-2.0.
@@ -11,3 +11,8 @@ The included iot_usbh_modem CMakeLists.txt explicitly lists component
 dependencies for building with IDF_COMPONENT_MANAGER=0.
 Browser code includes esptool-js, esp-flasher-stub, pako and atob-lite.
 See LICENSE, THIRD_PARTY.txt, package-lock.json and components/*/idf_component.yml.
+
+Aiways changes to vendored Espressif components in 1.0.1
+- iot_usbh_cdc.c checks allocation before registering a callback
+  and releases the write mutex on oversized transfers.
+- usbh_modem.c initializes the SIM and signal states before retries.

@@ -1,32 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 227" role="img" aria-label="ESP32 board with a 4G modem and Wi-Fi">
-<defs>
-<linearGradient id="steel" x2="1" y2=".6"><stop stop-color="#b1babd"/><stop offset=".45" stop-color="#fafafa"/><stop offset=".7" stop-color="#d5dde0"/><stop offset="1" stop-color="#a1b0ac"/></linearGradient>
-<linearGradient id="pcb" x2=".8" y2="1"><stop stop-color="#294742"/><stop offset="1" stop-color="#102521"/></linearGradient>
-<pattern id="pins" width="13" height="11" patternUnits="userSpaceOnUse"><circle cx="6" cy="5.5" r="4.3" fill="#d3b777"/><circle cx="6" cy="5.5" r="2.5" fill="#0b1816"/></pattern>
-<pattern id="legs" width="4" height="6" patternUnits="userSpaceOnUse"><path d="M1 0v5" stroke="#bbc5bf" stroke-width="2"/></pattern>
-<pattern id="parts" width="15" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="5" x="2" y="3" rx="1" fill="#c6cecb"/><rect width="6" height="5" x="4" y="3" fill="#867967"/></pattern>
-<filter id="shadow" x="-30%" y="-70%" width="180%" height="260%"><feGaussianBlur stdDeviation="9"/></filter>
-<g id="pad"><circle r="8" fill="#b9c9b8"/><circle r="5" fill="#20312f"/></g>
-</defs>
-<g fill="none" stroke="#82aa98" stroke-width="1"><path d="M18 22h10m-5-5v10m470 178h10m-5-5v10M18 205h10m-5-5v10m470-183h10m-5-5v10"/></g>
-<g transform="translate(260 114) rotate(-11) skewX(9) scale(1 .88) translate(-184 -62)">
-<rect x="-4" y="16" width="368" height="124" rx="13" fill="#142d29" opacity=".3" filter="url(#shadow)"/>
-<rect y="6" width="368" height="124" rx="12" fill="#0e201f"/><rect width="368" height="124" rx="12" fill="url(#pcb)" stroke="#567069" stroke-width="1.5"/>
-<g fill="none" stroke="#497068" stroke-width="1.2"><path d="M11 68h24l21 21h94l23-23h40l8 8h90l20-20h35M8 81h25l14 14h122l20-20h20l10 10h95l20-20h28M20 32h153l15 15h97l22-22h47M34 22h146l17 17h110l12-12h43"/></g>
-<use href="#pad" x="14" y="14"/><use href="#pad" x="354" y="14"/><use href="#pad" x="14" y="110"/><use href="#pad" x="354" y="110"/>
-<rect x="27" y="6" width="314" height="11" fill="url(#pins)"/><rect x="27" y="107" width="314" height="11" fill="url(#pins)"/>
-<rect x="-9" y="45" width="36" height="36" rx="4" fill="url(#steel)"/><path d="M-7 49v28" stroke="#13211f" stroke-width="4"/><path d="M9 49v28" stroke="#919f9b" stroke-width="1"/>
-<g fill="url(#parts)"><path d="M29 36h27v52H29zM155 20h40v80h-40zM254 20h27v82h-27zM322 26h25v75h-25z"/></g>
-<g fill="#111a1b" stroke="#73847e"><rect x="30" y="48" width="20" height="24" rx="2"/><rect x="163" y="53" width="25" height="25" rx="2"/><rect x="267" y="45" width="12" height="32"/></g>
-<rect x="58" y="21" width="94" height="84" rx="5" fill="#091e1d"/><rect x="58" y="18" width="94" height="84" rx="4" fill="url(#steel)" stroke="#94aaa4"/><rect x="63" y="22" width="84" height="75" rx="3" fill="#f3f5ef"/>
-<g font-family="monospace" fill="#142d29"><text x="70" y="43" font-size="16" font-weight="bold">SIMCom</text><text x="70" y="59" font-size="13">A7670E</text><path d="M71 68v16m4-16v16m6-16v16m2-16v16m6-16v16m4-16v16m3-16v16m5-16v16m4-16v16m6-16v16m4-16v16m4-16v16m6-16v16m4-16v16m3-16v16" stroke="#445755" stroke-width="2"/></g>
-<rect x="201" y="34" width="51" height="60" fill="url(#legs)"/><rect x="195" y="41" width="62" height="47" fill="url(#legs)" transform="rotate(90 226 64)"/>
-<rect x="199" y="39" width="54" height="50" rx="2" fill="#0c1415" stroke="#536363"/><circle cx="205" cy="45" r="2" fill="#83958f"/>
-<g font-family="monospace" text-anchor="middle" fill="#bfcac3"><text x="226" y="61" font-size="12">ESP32</text><text x="226" y="76" font-size="12">S3</text></g>
-<rect x="284" y="26" width="40" height="70" rx="3" fill="url(#steel)"/><path d="M291 37h26m-26 7h26m-26 7h26m-26 7h26" stroke="#778780" stroke-width="2"/>
-<path d="M361 31h-11v8h11v8h-11v8h11v8h-11v8h11v8h-11v8h11v8" stroke="#cead73" stroke-width="3" fill="none"/>
-<circle cx="176" cy="35" r="9" fill="#d9b670"/><circle cx="176" cy="35" r="6" fill="#f8f2d3"/><circle cx="176" cy="35" r="3" fill="#75582b"/>
-<rect x="35" y="90" width="11" height="7" rx="1" fill="#83ffaa"/><circle cx="41" cy="94" r="10" fill="#54ff88" filter="url(#shadow)"/>
-</g>
-<g stroke="#007754" fill="none" stroke-width="5"><path d="M61 79v-4m9 4V68m9 11V61m9 18V54M439 132q17-15 34 0m-27 8q10-9 20 0m-13 8q3-3 6 0"/></g>
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 520 227"
+  role="img"
+  aria-label="ESP32 board with a 4G modem and Wi-Fi"
+>
+  <defs>
+    <linearGradient id="steel" x2="1" y2=".6">
+      <stop stop-color="#b1babd" />
+      <stop offset=".45" stop-color="#fafafa" />
+      <stop offset=".7" stop-color="#d5dde0" />
+      <stop offset="1" stop-color="#a1b0ac" />
+    </linearGradient>
+    <linearGradient id="pcb" x2=".8" y2="1">
+      <stop stop-color="#294742" />
+      <stop offset="1" stop-color="#102521" />
+    </linearGradient>
+    <pattern id="pins" width="13" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="6" cy="5.5" r="4.3" fill="#d3b777" />
+      <circle cx="6" cy="5.5" r="2.5" fill="#0b1816" />
+    </pattern>
+    <pattern id="legs" width="4" height="6" patternUnits="userSpaceOnUse">
+      <path d="M1 0v5" stroke="#bbc5bf" stroke-width="2" />
+    </pattern>
+    <pattern id="parts" width="15" height="10" patternUnits="userSpaceOnUse">
+      <rect width="10" height="5" x="2" y="3" rx="1" fill="#c6cecb" />
+      <rect width="6" height="5" x="4" y="3" fill="#867967" />
+    </pattern>
+    <filter id="shadow" x="-30%" y="-70%" width="180%" height="260%">
+      <feGaussianBlur stdDeviation="9" />
+    </filter>
+    <g id="pad">
+      <circle r="8" fill="#b9c9b8" />
+      <circle r="5" fill="#20312f" />
+    </g>
+  </defs>
+  <g fill="none" stroke="#82aa98" stroke-width="1">
+    <path d="M18 22h10m-5-5v10m470 178h10m-5-5v10M18 205h10m-5-5v10m470-183h10m-5-5v10" />
+  </g>
+  <g transform="translate(260 114) rotate(-11) skewX(9) scale(1 .88) translate(-184 -62)">
+    <rect
+      x="-4"
+      y="16"
+      width="368"
+      height="124"
+      rx="13"
+      fill="#142d29"
+      opacity=".3"
+      filter="url(#shadow)"
+    />
+    <rect y="6" width="368" height="124" rx="12" fill="#0e201f" />
+    <rect width="368" height="124" rx="12" fill="url(#pcb)" stroke="#567069" stroke-width="1.5" />
+    <g fill="none" stroke="#497068" stroke-width="1.2">
+      <path
+        d="M11 68h24l21 21h94l23-23h40l8 8h90l20-20h35M8 81h25l14 14h122l20-20h20l10 10h95l20-20h28M20 32h153l15 15h97l22-22h47M34 22h146l17 17h110l12-12h43"
+      />
+    </g>
+    <use href="#pad" x="14" y="14" />
+    <use href="#pad" x="354" y="14" />
+    <use href="#pad" x="14" y="110" />
+    <use href="#pad" x="354" y="110" />
+    <rect x="27" y="6" width="314" height="11" fill="url(#pins)" />
+    <rect x="27" y="107" width="314" height="11" fill="url(#pins)" />
+    <rect x="-9" y="45" width="36" height="36" rx="4" fill="url(#steel)" />
+    <path d="M-7 49v28" stroke="#13211f" stroke-width="4" />
+    <path d="M9 49v28" stroke="#919f9b" stroke-width="1" />
+    <g fill="url(#parts)">
+      <path d="M29 36h27v52H29zM155 20h40v80h-40zM254 20h27v82h-27zM322 26h25v75h-25z" />
+    </g>
+    <g fill="#111a1b" stroke="#73847e">
+      <rect x="30" y="48" width="20" height="24" rx="2" />
+      <rect x="163" y="53" width="25" height="25" rx="2" />
+      <rect x="267" y="45" width="12" height="32" />
+    </g>
+    <rect x="58" y="21" width="94" height="84" rx="5" fill="#091e1d" />
+    <rect x="58" y="18" width="94" height="84" rx="4" fill="url(#steel)" stroke="#94aaa4" />
+    <rect x="63" y="22" width="84" height="75" rx="3" fill="#f3f5ef" />
+    <g font-family="monospace" fill="#142d29">
+      <text x="70" y="43" font-size="16" font-weight="bold">SIMCom</text>
+      <text x="70" y="59" font-size="13">A7670E</text>
+      <path
+        d="M71 68v16m4-16v16m6-16v16m2-16v16m6-16v16m4-16v16m3-16v16m5-16v16m4-16v16m6-16v16m4-16v16m4-16v16m6-16v16m4-16v16m3-16v16"
+        stroke="#445755"
+        stroke-width="2"
+      />
+    </g>
+    <rect x="201" y="34" width="51" height="60" fill="url(#legs)" />
+    <rect x="195" y="41" width="62" height="47" fill="url(#legs)" transform="rotate(90 226 64)" />
+    <rect x="199" y="39" width="54" height="50" rx="2" fill="#0c1415" stroke="#536363" />
+    <circle cx="205" cy="45" r="2" fill="#83958f" />
+    <g font-family="monospace" text-anchor="middle" fill="#bfcac3">
+      <text x="226" y="61" font-size="12">ESP32</text>
+      <text x="226" y="76" font-size="12">S3</text>
+    </g>
+    <rect x="284" y="26" width="40" height="70" rx="3" fill="url(#steel)" />
+    <path d="M291 37h26m-26 7h26m-26 7h26m-26 7h26" stroke="#778780" stroke-width="2" />
+    <path
+      d="M361 31h-11v8h11v8h-11v8h11v8h-11v8h11v8h-11v8h11v8"
+      stroke="#cead73"
+      stroke-width="3"
+      fill="none"
+    />
+    <circle cx="176" cy="35" r="9" fill="#d9b670" />
+    <circle cx="176" cy="35" r="6" fill="#f8f2d3" />
+    <circle cx="176" cy="35" r="3" fill="#75582b" />
+    <rect x="35" y="90" width="11" height="7" rx="1" fill="#83ffaa" />
+    <circle cx="41" cy="94" r="10" fill="#54ff88" filter="url(#shadow)" />
+  </g>
+  <g stroke="#007754" fill="none" stroke-width="5">
+    <path d="M61 79v-4m9 4V68m9 11V61m9 18V54M439 132q17-15 34 0m-27 8q10-9 20 0m-13 8q3-3 6 0" />
+  </g>
 </svg>
