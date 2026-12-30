@@ -16,7 +16,7 @@ test("Invalid credentials and config syntax are rejected",()=>{
 });
 function fake(){
   return {
-    async main(){}, chip:{CHIP_NAME:"ESP32-S3"}, async getSecurityInfo(){return {parsedFlags:{},flashCryptCnt:0};},
+    async detectChip(){}, async runStub(){this.IS_STUB=true;}, chip:{CHIP_NAME:"ESP32-S3",async postConnect(){}}, async getSecurityInfo(){return {parsedFlags:{},flashCryptCnt:0};},
     async detectFlashSize(){return "16MB";},async readFlash(a,n){return fw.subarray(a,a+n);},
     async writeFlash(opts){this.writes=opts.fileArray.map(f=>f.address); assert.equal(opts.eraseAll,false);},
     async after(mode){assert.equal(mode,"hard_reset");}

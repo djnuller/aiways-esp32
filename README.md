@@ -1,24 +1,39 @@
 # Aiways ESP32
 
-[Åbn USB-installationen](https://aiways-esp32.jesperdsj.dk) · [Hent offlinepakken](https://github.com/djnuller/aiways-esp32/releases/latest) · [Firmwarekode](main/) · [Hjemmeside](installer/) · [Drift](compose.yaml)
+**English guide** · [Dansk vejledning](README.da.md)
 
-Et 2,4 GHz WPA2-hotspot til **Waveshare ESP32-S3-A7670E-4G med 16 MB flash**. USB forbinder A7670E til ESP32-S3 via PPP. Boardet deler IPv4 med DHCP og NAPT til 1–4 enheder. Det starter først Wi-Fi, når det har fået en mobil IP-adresse.
+[Open the installer](https://aiways-esp32.jesperdsj.dk) · [Download the offline kit](https://github.com/djnuller/aiways-esp32/releases/latest) · [Firmware source](main/) · [Website source](installer/) · [Hosting](compose.yaml)
 
-**Beta.** Koden er bygget, og filformatet og installationslogikken er testet i software. Der mangler en fysisk test af USB-overførsel, modem og internetdeling. Dette er selvstændig firmware uden Waveshares adminside og RGB-status. Den er ikke til SIM7670G.
+Turn a **Waveshare ESP32-S3-A7670E-4G with 16 MB of flash** into a portable Wi-Fi hotspot. The ESP32 connects to the A7670E modem over USB using PPP. It shares the mobile IPv4 connection with up to four devices over 2.4 GHz WPA2 Wi-Fi using DHCP and NAPT. The network appears once the modem receives an IP address.
+
+**Beta.** This project has been built and tested in software. USB flashing, modem behaviour and internet sharing still need testing on a physical board. This independent firmware has no Waveshare admin page or RGB status indicator. It does not support SIM7670G.
 
 ## Installation
 
-1. Tag sikkerhedskopi af det eksisterende program og data, hvis de skal bevares. Ny installation overskriver ESP32-program, partitionstabel og indstillinger.
-2. Sluk boardet. Montér LTE-antennen og et aktivt SIM-kort med mobildata og uden PIN-lås. Sæt **HUB ON, 4G ON, USB OFF**. Tilslut et USB-C-datakabel til en computer.
-3. Åbn installationssiden i Chrome eller Edge. Vælg et unikt Wi-Fi-kodeord. Lad APN være tomt for at beholde modemets indstilling, eller indtast udbyderens APN. Et tidligere sat APN kan ligge i modemets hukommelse.
-4. Vælg **Ny installation → Installér via USB**. Vælg UART-porten til ESP32. Chip og flashstørrelse kontrolleres, men browseren kan ikke identificere modemtypen. Hold kablet tilsluttet, indtil overførslen er bekræftet.
-5. Afbryd strømmen helt, også eventuelt batteri, og tænd igen. Prøv at åbne en hjemmeside på telefonen med mobildata slået fra, når den har forbindelse til dit nye Wi-Fi.
+1. Back up the current firmware and any settings you need. **Full install** overwrites the ESP32 program, partition table and settings.
+2. Power down the board, including any battery. Connect the LTE antenna and insert an active data SIM with the PIN lock disabled. Set the physical switches to the **USB installation** column below. Connect the computer using a USB-C data cable.
+3. Open the installer in desktop Chrome or Edge. Choose your network name and a unique password. Leave the APN blank to keep the current modem setting, or enter your carrier’s APN. An earlier APN may remain in modem memory.
+4. Choose **Full install → Install via USB** and select the ESP32 UART port. The installer checks the chip and flash size. Check the modem label yourself. Leave the cable connected until the transfer is verified.
+5. Turn off all power. Set the switches to **Hotspot use** and power the board back on. Connect to the new Wi-Fi network. To test it, turn off mobile data on your phone and open a website.
 
-Efterfølgende kan **Kun indstillinger** bruges med samme firmwareversion. Det genstarter boardet. Wi-Fi-kodeordet skal indtastes igen. Under **Flere indstillinger** kan du vælge kanal og antal enheder samt hente eller åbne en lokal `config.txt`.
+Use **Settings only → Apply settings** to change the configuration later with the same firmware version. Use the USB installation switch positions for this step, then switch back to hotspot use. The board restarts. Enter the Wi-Fi password again, or load your saved file under **More settings**.
 
-### Offline
+### DIP switches
 
-Pak ZIP-filen ud. Åbn `Installér.html` i Chrome eller Edge. Firmware og JavaScript følger med i filen. Du kan vælge værdierne direkte eller redigere `config.txt` og indlæse den. Gem som UTF-8. Sørg for, at filen kun indeholder disse felter.
+With the ON marking at the top, move a switch **up toward ON** or **down away from ON**. Follow the labels on your board if the order differs.
+
+| Physical switch | USB installation | Hotspot use |
+|---|---|---|
+| 1 · CAM | OFF ↓ | OFF ↓ |
+| 2 · HUB | ON ↑ | OFF ↓ |
+| 3 · 4G | ON ↑ | **ON ↑** |
+| 4 · USB | OFF ↓ | OFF ↓ |
+
+For standalone use, **only switch 3 is up**. HUB powers the USB hub used for installation. USB selects the modem connection. OFF lets the ESP32 use the modem. The interactive diagram gives local guidance only. The browser cannot move or sense the switches. No switch values are written to the board or saved in config.txt. See [Waveshare’s hardware FAQ](https://docs.waveshare.com/ESP32-S3-A7670E-4G/FAQ).
+
+### Offline installation
+
+Extract the ZIP file and open `Install.html` in desktop Chrome or Edge. The installer includes the firmware. Fill in the fields directly or edit `config.txt`, save as UTF-8 and choose **More settings → Load config.txt**.
 
 ```ini
 ssid=Aiways-4G
@@ -28,39 +43,39 @@ channel=6
 clients=4
 ```
 
-Udfyld password før brug. SSID må fylde 1–32 byte og kodeordet skal være 8–63 ASCII-tegn. Brug ingen mellemrum først eller sidst. APN kan indeholde bogstaverne A–Z og a–z, tal, bindestreg og punktum. Kanal kan være 1, 6 eller 11. Vælg 1–4 enheder. Ugyldig eller manglende konfiguration holder Wi-Fi slukket.
+Set a password before installation. The SSID must be 1–32 bytes. Use 8–63 printable ASCII characters for the password. Neither field accepts leading or trailing spaces. APN accepts up to 100 letters A–Z, digits, dots and hyphens. Choose channel 1, 6 or 11 and 1–4 clients. Invalid or missing settings keep Wi-Fi off.
 
-Manuel installation med esptool 5 efter kontrol af model og port, fra den udpakkede mappe med udfyldt config.txt:
+For manual installation with esptool 5, verify the board model and replace PORT with the serial port. Run this from the extracted folder after filling in config.txt.
 
 ```sh
 esptool --chip esp32s3 --port PORT write-flash 0x0 firmware.bin 0x300000 config.txt
 ```
 
-ESP32 læser filens rå bytes ved opstart. Ændringer på computeren kræver ny overførsel. Enheden har ikke brug for et SD-kort.
+The bootloader, partition table and app are combined in firmware.bin. At startup the app reads the text from the separate 4 KiB settings partition. Editing a local file requires another transfer. No SD card is needed.
 
-### Fejlfinding
+### Troubleshooting
 
-- Ingen port? Kontrollér datakabel, USB-UART-driver, HUB-kontakt og eventuelle åbne serielle terminaler. Hold BOOT nede, tryk og slip RESET og slip så BOOT.
-- Intet Wi-Fi? Kontrollér SIM-kortet på en telefon, dækning, APN og kontakter. USB-modemmet skal bruge VID/PID 1e0e:9011 og interface 5. Driveren forventer registrering på hjemmenetværket. Roaming og særskilt login til APN understøttes ikke.
-- Seriel log er på 115200 baud. Efter tre minutter uden mobil IP forsøger ESP32 igen. Ved tab af PPP-forbindelsen genstarter boardet. Læs [Waveshares hardwarevejledning](https://docs.waveshare.com/ESP32-S3-A7670E-4G/FAQ) og [vejledning til deres oprindelige firmware](https://docs.waveshare.com/ESP32-S3-A7670E-4G/Firmware).
+- **No serial port?** Check HUB ON, the USB data cable, the USB-to-UART driver and other open serial programs. Hold BOOT, press and release RESET, then release BOOT.
+- **No Wi-Fi?** Check the SIM in a phone, signal, APN, antenna and the switches. The modem driver expects USB VID/PID 1e0e:9011 on interface 5 and home network registration. Roaming and APNs requiring separate login credentials are unsupported.
+- **Lost connection?** The ESP32 restarts on a lost PPP connection or after three minutes without a mobile IP address. For diagnostic output, enable HUB, connect UART at 115200 baud and restart. [Waveshare’s original firmware](https://docs.waveshare.com/ESP32-S3-A7670E-4G/Firmware) is available separately.
 
-## Privatliv
+## Privacy
 
-Installationssiden består af én HTML-fil. Der er ingen konti, analyseværktøjer, cookies, eksterne scripts, formularafsendelser eller web-lagring. Browseren overfører via Web Serial. En CSP blokerer netværkskald fra JavaScript. Kontrollér selv i browserens netværkspanel, eller brug siden offline.
+The installer is one HTML file. It uses no accounts, analytics, cookies, external scripts, form submissions or browser storage. Settings go to the board over Web Serial. A Content Security Policy blocks JavaScript network requests. Inspect the Network tab in your browser or run the offline kit.
 
-Serveren behandler din IP-adresse for at levere siden. Nginx-adgangslog, containerlog og Traefiks adgangslog, metrics og tracing er deaktiveret for sidens ruter. DNS-udbydere og besøg på eksterne links som GitHub ligger uden for projektets kontrol. Din browser kan have egne funktioner til historik og kodeord. Felterne og flashområdet er ikke en krypteret adgangskodeboks. Både en gemt config.txt og konfigurationsområdet indeholder kodeordet i klartekst. Send kun den tomme skabelon videre.
+The server processes your IP address to deliver the page. Nginx access logs and container logging are disabled. The site's HTTP and HTTPS routers disable Traefik access logs, metrics and tracing. External services such as DNS and links you choose to open on GitHub are outside the project's control. Your browser may keep history or offer to save passwords. Both the local config.txt and the board’s configuration partition contain the password in plain text. Share the blank template only.
 
-Firmwaren har ingen telemetri, opdateringsserver eller indbygget hastighedstest. Hotspottets internettrafik går via dit mobilabonnement. DHCP udleverer mobilnetværkets DNS eller 1.1.1.1, hvis der ikke fås en DNS-adresse.
+The firmware has no analytics, update server or automatic speed test. Internet usage counts against your mobile plan. DHCP provides the carrier’s DNS server, with 1.1.1.1 as a fallback if no address is provided.
 
-## Byg og test
+## Build and test
 
-- [ESP-IDF v5.5.7](https://github.com/espressif/esp-idf/releases/tag/v5.5.7), ESP32-S3, Python 3.11 og esptool 4.14 til build-scriptet. Aktivér ESP-IDF-miljøet, og kør `./firmware/build.sh` fra et rent checkout. Det genererer det samlede image i `firmware/firmware.bin`. ESP-IDF bruger valget for reproducerbare builds. ESP-komponenterne til USB og modem er med i [components](components/). CMake-afhængigheder er angivet eksplicit.
-- Med Node.js 22 køres `npm ci`, `npm test` og `npm run build`. Åbn `dist/index.html`. Firmware, styles, illustration og JavaScript indlejres ved build. Docker bygger hjemmesiden med den versionsstyrede .bin-fil.
-- Test firmwareparseren på værtsmaskinen med `cc -std=c17 -Wall -Wextra -Werror -I main main/config.c tests/config.c -o /tmp/aiways-config-test && /tmp/aiways-config-test`.
-- Dokploy bruger [compose.yaml](compose.yaml), [Dockerfile](Dockerfile) og [nginx.conf](nginx.conf). Ved selvhosting ændres domæne og netværk. Sørg for HTTPS for Web Serial.
+- Use [ESP-IDF v5.5.7](https://github.com/espressif/esp-idf/releases/tag/v5.5.7) for ESP32-S3, Python 3.11 and esptool 4.14 for the firmware build. Activate the ESP-IDF environment and run `./firmware/build.sh` from a clean checkout. It writes the merged image to `firmware/firmware.bin`. The IDF reproducible build setting is enabled. [Components](components/) contains the USB and modem dependencies with explicit CMake requirements.
+- With Node.js 22, run `npm ci`, `npm test` and `npm run build`. Open `dist/index.html`. The build embeds the firmware, styles, illustration and JavaScript. Docker uses the checked-in binary.
+- Test the firmware settings parser on the host with `cc -std=c17 -Wall -Wextra -Werror -I main main/config.c tests/config.c -o /tmp/aiways-config-test && /tmp/aiways-config-test`.
+- Dokploy uses [compose.yaml](compose.yaml), [Dockerfile](Dockerfile) and [nginx.conf](nginx.conf). Set your own domain and network if self-hosting. Web Serial requires a secure context.
 
-## Licens
+## License
 
-Projektets egen firmwarekode, illustration og hjemmeside er åben kildekode under [Apache 2.0](LICENSE). Se [NOTICE](NOTICE) og [tredjepartslicenser](THIRD_PARTY.txt). Espressif leverer dele af [Wi-Fi](https://github.com/espressif/esp32-wifi-lib) og [PHY](https://github.com/espressif/esp-phy-lib) som kompilerede biblioteker. SIMCom-modemmets interne firmware følger med hardwaren. Disse dele har vi ikke kildekoden til.
+The project's firmware source, illustration and website are open source under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) and [third-party licenses](THIRD_PARTY.txt). Espressif distributes parts of its [Wi-Fi](https://github.com/espressif/esp32-wifi-lib) and [PHY](https://github.com/espressif/esp-phy-lib) software as compiled libraries. SIMCom’s internal modem firmware comes with the hardware. Source for these parts is unavailable here.
 
-Lavet med Astra 6.3-high
+Made with Astra 6.3-high
