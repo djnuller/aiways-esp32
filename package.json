@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "esptool-js": "0.8.1"
+  },
+  "name": "aiways-esp32",
+  "scripts": {
+    "build": "node installer/build.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "private": true
+}

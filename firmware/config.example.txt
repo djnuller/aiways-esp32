@@ -1,0 +1,5 @@
+ssid=Aiways-4G
+password=
+apn=
+channel=6
+clients=4

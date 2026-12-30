@@ -1,0 +1,13 @@
+Aiways ESP32 • 1.0.0
+Project credit: Lavet med Astra 6.3-high
+Source: https://github.com/djnuller/aiways-esp32
+Original project code distributed under Apache-2.0.
+
+ESP-IDF v5.5.7 and esp-iot-solution components, Copyright Espressif Systems
+(Shanghai) CO LTD and contributors, Apache-2.0 except where noted upstream.
+The Wi-Fi and PHY archives are distributed in object form by Espressif.
+The modem USB mapping is based on Espressif's usb_cdc_4g_module example.
+The included iot_usbh_modem CMakeLists.txt explicitly lists component
+dependencies for building with IDF_COMPONENT_MANAGER=0.
+Browser code includes esptool-js, esp-flasher-stub, pako and atob-lite.
+See LICENSE, THIRD_PARTY.txt, package-lock.json and components/*/idf_component.yml.

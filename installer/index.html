@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-@@HASH@@'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="x-dns-prefetch-control" content="off">
+<title>Aiways · 4G-hotspot til ESP32-S3</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23132824'/%3E%3Cpath stroke='%2395f9af' stroke-width='4' d='M8 24v-6m8 6V12m8 12V6'/%3E%3C/svg%3E">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header><nav>
+<div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#132824"/><path d="M10 26v-6m8 6V14m8 12V8" stroke="#90f6ad" stroke-width="4"/></svg>Aiways <small>ESP32</small></div>
+<a class="git" href="https://github.com/djnuller/aiways-esp32" target="_blank" rel="noreferrer">Kildekode på GitHub <span aria-hidden="true">↗</span></a>
+</nav></header>
+<main>
+<section class="intro">
+<div class="eyebrow"><i></i> WAVESHARE · ESP32-S3-A7670E-4G</div>
+<h1>Del 4G via Wi-Fi<span>.</span></h1>
+<p class="lead">Gør dit board til et mobilt hotspot. Vælg netværksnavn og kodeord, og installér direkte via USB.</p>
+<div class="art">@@BOARD@@</div>
+<h2>Inden du starter</h2>
+<ol>
+<li>Sluk boardet. Tilslut LTE-antennen, og sæt et aktivt SIM-kort i med PIN-låsen slået fra.</li>
+<li>Sæt kontakterne på bagsiden til <b>HUB ON</b>, <b>4G ON</b> og <b>USB OFF</b>.</li>
+<li>Brug et USB-C-datakabel og Chrome eller Edge på en computer. Vælg ESP32’ens UART-port.</li>
+</ol>
+</section>
+<section class="panel" aria-labelledby="heading">
+<div class="title"><h2 id="heading">Dit hotspot</h2><span class="version">v1.0.0 · Beta</span></div>
+<div class="switch" role="group" aria-label="Vælg installation">
+<button id="full" aria-pressed="true">Ny installation</button><button id="update" aria-pressed="false">Kun indstillinger</button>
+</div>
+<fieldset id="fields">
+<div class="label"><label for="ssid">Netværksnavn (SSID)</label><small id="count"></small></div>
+<input id="ssid" value="Aiways-4G" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64">
+<div class="label"><label for="password">Wi-Fi-kodeord</label><button class="link" id="random">Generér kodeord</button></div>
+<div class="pass"><input id="password" type="password" placeholder="8–63 tegn" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="64"><button id="eye" aria-label="Vis kodeord"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M3 3l18 18" hidden="hidden"/></svg></button></div>
+<div class="label"><label for="apn">Mobiludbyderens APN</label><small>Valgfrit</small></div>
+<input id="apn" placeholder="Brug modemets indstilling" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="101">
+<details id="more"><summary>Flere indstillinger</summary>
+<div class="grid"><div><label for="channel">Kanal · 2,4 GHz</label><select id="channel"><option>1</option><option selected>6</option><option>11</option></select></div>
+<div><label for="clients">Maks. enheder</label><select id="clients"><option>1</option><option>2</option><option>3</option><option selected>4</option></select></div></div>
+<div class="files"><button id="open" class="link">Indlæs config.txt</button><button id="save" class="link">Gem config.txt ↓</button><input id="file" type="file" accept=".txt" hidden></div>
+<small>Filen gemmer kodeordet i klartekst. Opbevar den privat.</small>
+</details>
+</fieldset>
+<p id="notice">Erstatter det nuværende program på ESP32’en. Kun til A7670E-udgaven. Endnu ikke testet på fysisk hardware.</p>
+<button class="primary" id="go"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V3m-3 3 3-3 3 3M5 10v3l7 4 7-4V9"/><circle cx="12" cy="20" r="2"/><circle cx="5" cy="9" r="1.5"/><path d="M17.5 6h3v3h-3z"/></svg><span id="action">Installér via USB</span></button>
+<progress id="progress" max="100" value="0" hidden></progress>
+<p role="status" id="msg" hidden></p>
+<div class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6Z"/><path d="m8 12 3 3 5-6"/></svg><div><strong>Alt sker lokalt</strong><small>Ingen cookies, statistik eller upload. Dine indstillinger sendes kun til dit board via USB.</small></div></div>
+</section>
+</main>
+<footer><div><strong>Aiways</strong> · Lavet med Astra 6.3-high</div><div><button id="bin" class="link">Firmware.bin ↓</button><a href="https://github.com/djnuller/aiways-esp32/releases/latest" rel="noreferrer" target="_blank">Offlinepakke ↗</a><a href="https://github.com/djnuller/aiways-esp32#privatliv" target="_blank" rel="noreferrer">Privatliv ↗</a></div></footer>
+<noscript>Slå JavaScript til for at installere via USB.</noscript>
+<script>@@JS@@</script>
+</body></html>

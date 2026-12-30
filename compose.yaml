@@ -1,0 +1,35 @@
+services:
+  aiways-esp32:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: none
+    networks: [dokploy-network]
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=dokploy-network"
+      - "traefik.http.services.aiways-esp32.loadbalancer.server.port=8080"
+      - "traefik.http.routers.aiways-esp32.rule=Host(`aiways-esp32.jesperdsj.dk`)"
+      - "traefik.http.routers.aiways-esp32.entrypoints=websecure"
+      - "traefik.http.routers.aiways-esp32.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.aiways-esp32.service=aiways-esp32"
+      - "traefik.http.routers.aiways-esp32.observability.accesslogs=false"
+      - "traefik.http.routers.aiways-esp32.observability.metrics=false"
+      - "traefik.http.routers.aiways-esp32.observability.tracing=false"
+      - "traefik.http.routers.aiways-esp32-http.rule=Host(`aiways-esp32.jesperdsj.dk`)"
+      - "traefik.http.routers.aiways-esp32-http.entrypoints=web"
+      - "traefik.http.routers.aiways-esp32-http.service=aiways-esp32"
+      - "traefik.http.routers.aiways-esp32-http.observability.accesslogs=false"
+      - "traefik.http.routers.aiways-esp32-http.observability.metrics=false"
+      - "traefik.http.routers.aiways-esp32-http.observability.tracing=false"
+      - "traefik.http.middlewares.aiways-esp32-secure.redirectscheme.scheme=https"
+      - "traefik.http.routers.aiways-esp32-http.middlewares=aiways-esp32-secure"
+networks:
+  dokploy-network:
+    external: true

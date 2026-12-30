@@ -1,0 +1,16 @@
+.build/
+build/
+sdkconfig
+sdkconfig.old
+Hotspot/
+dist/
+*.zip
+*.env
+node_modules/
+__pycache__/
+config.txt
+
+components/*/test_apps/
+components/cmake_utilities/scripts/
+components/cmake_utilities/docs/
+components/cmake_utilities/tests/
