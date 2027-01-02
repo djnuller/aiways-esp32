@@ -1,4 +1,4 @@
-Aiways ESP32 • 1.0.3
+Aiways ESP32 • 1.0.4
 Project credit: Lavet med Astra 6.3-high
 Source: https://github.com/djnuller/aiways-esp32
 Original project code distributed under Apache-2.0.
@@ -22,3 +22,8 @@ Aiways changes to vendored Espressif components in 1.0.2
   select an optional automatic profile before dialing, and request
   resynchronization after the PPP peer closes the connection.
 - esp_modem_dte.h and esp_modem_dte.c reset the session for that retry.
+
+Aiways changes to vendored Espressif components in 1.0.4
+- iot_usbh_modem.h and usbh_modem.c support bounded APN retries, validation
+  after PPP setup, and profile restoration. The modem task has a larger stack.
+- modem_at_parser.c omits unsolicited response text from the warning log.

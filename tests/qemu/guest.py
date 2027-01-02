@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from hashlib import sha256
 from pathlib import Path
 
-from clients import DNS, WAN, ip
+from clients import DNS, WAN, ip, tcp
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -138,6 +138,8 @@ class Guest:
         apn="test.example",
         network="",
         brand="",
+        card="00000000000000000001",
+        reject="",
     ):
         """Respond to the real driver until dial-up or the expected retry."""
         if not reconnect:
@@ -158,6 +160,8 @@ class Guest:
             "AT+CSQ": "+CSQ: 21,99",
             "AT+CEREG?": "+CEREG: 0,1",
         }
+        if network.startswith("238-") and card:
+            answers["AT+CICCID"] = f"+ICCID: {card}"
         if network:
             answers["AT+CPSI?"] = f"+CPSI: LTE,Online,{network},0x1234,555,0"
         if brand:
@@ -172,18 +176,27 @@ class Guest:
             line = self.wait("WIRE M", 20 if reconnect else 8)
             cmd = bytes.fromhex(line.split("WIRE M")[1]).decode().strip()
             print("AT request", cmd, file=self.log)
+            if cmd == "AT+CICCID" and card is None:
+                self.send("M" + (cmd + "\r\r\nERROR\r\n").encode().hex())
+                continue
             if cmd == "AT+CSPN?" and brand is None:
                 self.send("M" + (cmd + "\r\r\nERROR\r\n").encode().hex())
                 continue
             if cmd == "ATD*99***1#":
                 assert case in ("ok", "auto")
                 assert context == ("default" if case == "auto" else apn)
+                if reject == "dial":
+                    self.send("M" + (cmd + "\r\r\nNO CARRIER\r\n").encode().hex())
+                    return
                 self.send("M" + (cmd + "\r\r\nCONNECT\r\n").encode().hex())
                 return
             elif cmd == "AT+CGDCONT?":
                 result = '+CGDCONT: 1,"IP","' + context + '","0.0.0.0",0,0'
             elif case != "auto" and cmd == f'AT+CGDCONT=1,"IP","{apn}"':
                 result = ""
+                if reject == "pdp":
+                    self.send("M" + (cmd + "\r\r\nERROR\r\n").encode().hex())
+                    return
                 context = apn
             else:
                 result = answers[cmd]
@@ -221,7 +234,34 @@ class Guest:
         )
         self.send("M" + wire.hex())
 
-    def ppp(self, case):
+    def ppp(self, case, probe=None):
+        """Negotiate PPP and respond to TCP handshakes entirely inside QEMU."""
+        self.probes = []
+        self.negotiate(case, probe)
+        if probe is None:
+            assert not self.probes
+        else:
+            assert self.probes == ["1.1.1.1"] + (
+                [] if probe == "first" else ["8.8.8.8"]
+            )
+
+    def probe(self, packet, outcome):
+        assert packet[9] == 6 and packet[12:16] == WAN
+        dest = packet[16:20]
+        port, target, seq = struct.unpack("!HHI", packet[20:28])
+        assert target == 443
+        assert len(packet) == 20 + (packet[32] >> 4) * 4
+        if not packet[33] & 2:
+            return
+        assert dest in (ip("1.1.1.1"), ip("8.8.8.8"))
+        self.probes.append(".".join(map(str, dest)))
+        accept = outcome == "first" or (outcome == "second" and len(self.probes) == 2)
+        print("TCP probe", self.probes[-1], accept, file=self.log)
+        self.sendppp(
+            0x21, tcp(dest, WAN, 443, port, 444, seq + 1, 18 if accept else 20, b"")
+        )
+
+    def negotiate(self, case, probe):
         """Negotiate LCP (0xc021), then IPCP (0x8021) with an IPv4 and optional DNS offer."""
         end = time.monotonic() + 10
         local = {0xC021: False, 0x8021: False}
@@ -235,12 +275,23 @@ class Guest:
                 continue
             frames = self.decode(bytes.fromhex(s.split("WIRE M")[1]))
             for proto, payload in frames:
+                if proto == 0x21:
+                    assert probe
+                    if probe == "detach":
+                        self.send("U")
+                        return
+                    self.probe(payload, probe)
+                    continue
                 code, seq, length = struct.unpack("!BBH", payload[:4])
                 assert length == len(payload)
                 data = payload[4:length]
                 print(
                     "PPP", hex(proto), code, seq, data.hex(), file=self.log, flush=True
                 )
+                if proto == 0xC021 and code == 5 and probe == "fail":
+                    assert all(local.values()) and got_nak
+                    self.sendppp(proto, ctrl(6, seq, b""))
+                    return
                 if code == 2:
                     local[proto] = True
                     continue

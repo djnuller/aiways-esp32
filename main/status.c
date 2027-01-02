@@ -19,7 +19,10 @@ typedef struct {
     int clients;
     char network[8];
     const char *carrier;
-    const char *selected;
+    char selected[101];
+    int attempt, total;
+    const char *source;
+    bool verified, saved;
 } link_status_t;
 
 static portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
@@ -39,7 +42,10 @@ void status_step(const char *step, int signal)
     }
     if (reset) {
         mobile.network[0] = 0;
-        mobile.carrier = mobile.selected = NULL;
+        mobile.carrier = mobile.source = NULL;
+        mobile.selected[0] = 0;
+        mobile.attempt = mobile.total = 0;
+        mobile.verified = mobile.saved = false;
     }
     if (reset || signal >= 0) {
         mobile.signal = signal;
@@ -48,12 +54,30 @@ void status_step(const char *step, int signal)
 }
 
 // Values are a validated MCC-MNC and names from the local provider list.
-void status_carrier(const char *network, const char *name, const char *apn)
+void status_carrier(const char *network, const char *name)
 {
     portENTER_CRITICAL(&lock);
     strcpy(mobile.network, network);
     mobile.carrier = name;
-    mobile.selected = apn;
+    mobile.selected[0] = 0;
+    portEXIT_CRITICAL(&lock);
+}
+
+void status_attempt(int attempt, int total, const char *source, const char *apn)
+{
+    portENTER_CRITICAL(&lock);
+    mobile.attempt = attempt;
+    mobile.total = total;
+    mobile.source = source;
+    strcpy(mobile.selected, apn);
+    portEXIT_CRITICAL(&lock);
+}
+
+void status_verified(bool saved)
+{
+    portENTER_CRITICAL(&lock);
+    mobile.verified = true;
+    mobile.saved = saved;
     portEXIT_CRITICAL(&lock);
 }
 
@@ -207,16 +231,17 @@ static esp_err_t serve(httpd_req_t *req)
     link_status_t state = mobile;
     portEXIT_CRITICAL(&lock);
     // Stage names are constants and both APN sources have a strict ASCII allowlist.
-    char json[640];
-    int length =
-        snprintf(json, sizeof(json),
-                 "{\"stage\":\"%s\",\"failed\":%d,\"signal\":%d,\"clients\":%d,\"boot\":%lu,"
-                 "\"network\":\"%s\",\"carrier\":\"%s\",\"selected\":\"%s\",\"checked\":%d,"
-                 "\"version\":\"%s\",\"apn\":\"%s\",\"usb\":\"%s\",\"writable\":%d,\"restart\":%d}",
-                 state.step, state.failed, state.signal, state.clients, (unsigned long)boot_id,
-                 state.network, state.carrier ? state.carrier : "",
-                 state.selected ? state.selected : "", state.carrier != NULL,
-                 esp_app_get_description()->version, active_apn, usb_apn, writable, restarting);
+    char json[768];
+    int length = snprintf(
+        json, sizeof(json),
+        "{\"stage\":\"%s\",\"failed\":%d,\"signal\":%d,\"clients\":%d,\"boot\":%lu,"
+        "\"network\":\"%s\",\"carrier\":\"%s\",\"selected\":\"%s\",\"checked\":%d,"
+        "\"attempt\":%d,\"total\":%d,\"source\":\"%s\",\"verified\":%d,\"saved\":%d,"
+        "\"version\":\"%s\",\"apn\":\"%s\",\"usb\":\"%s\",\"writable\":%d,\"restart\":%d}",
+        state.step, state.failed, state.signal, state.clients, (unsigned long)boot_id,
+        state.network, state.carrier ? state.carrier : "", state.selected, state.carrier != NULL,
+        state.attempt, state.total, state.source ? state.source : "", state.verified, state.saved,
+        esp_app_get_description()->version, active_apn, usb_apn, writable, restarting);
     if (length < 0 || length >= sizeof(json)) {
         return ESP_FAIL;
     }

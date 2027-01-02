@@ -107,7 +107,7 @@ test("The blank template can be loaded but never installed", () => {
 test("Settings only refuses a previous version even with a matching partition table", async () => {
   const loader = fake();
   const previous = fw.slice();
-  previous.set(new TextEncoder().encode("1.0.2"), 0x10030);
+  previous.set(new TextEncoder().encode("1.0.3"), 0x10030);
   loader.readFlash = async (address, length) => previous.slice(address, address + length);
   await assert.rejects(
     flash(loader, fw, raw, true, () => {}),

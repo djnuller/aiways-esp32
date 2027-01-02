@@ -1,0 +1,60 @@
+CASE locked instrumented 803b9ac4021faef88da17a257e0ad9797856b85bccd827433c519a59c0f9bf5b
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1480
+load:0x403c8700,len:0xc88
+load:0x403cb700,len:0x2eb4
+entry 0x403c8900
+I (10) boot: ESP-IDF v5.5.7 2nd stage bootloader
+I (11) boot: chip revision: v0.3
+I (12) boot.esp32s3: Boot SPI Speed : 80MHz
+I (12) boot.esp32s3: SPI Mode       : SLOW READ
+I (12) boot.esp32s3: SPI Flash Size : 16MB
+I (14) boot: Partition Table:
+I (14) boot: ## Label            Usage          Type ST Offset   Length
+I (14) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (14) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (14) boot:  2 factory          factory app      00 00 00010000 002f0000
+I (14) boot:  3 hotspot          Unknown data     01 40 00300000 00001000
+I (14) esp_image: segment 0: paddr=00010020 vaddr=3c060020 size=1ecc4h (126148) map
+I (20) esp_image: segment 1: paddr=0002ecec vaddr=3fc95d00 size=0132ch (  4908) load
+I (20) esp_image: segment 2: paddr=00030020 vaddr=42000020 size=59d44h (367940) map
+I (34) esp_image: segment 3: paddr=00089d6c vaddr=3fc9702c size=02d88h ( 11656) load
+I (35) esp_image: segment 4: paddr=0008cafc vaddr=40374000 size=11ce8h ( 72936) load
+I (38) esp_image: segment 5: paddr=0009e7ec vaddr=50000000 size=00020h (    32) load
+I (39) boot: Loaded app from partition at offset 0x10000
+W (93) rtcinit: o_code calibration fail
+
+I (47) cpu_start: Multicore app
+I (56) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (57) cpu_start: Pro cpu start user code
+I (57) cpu_start: cpu freq: 240000000 Hz
+I (57) app_init: Application information:
+I (57) app_init: Project name:     aiways_sim
+I (57) app_init: App version:      1.0.4-sim
+I (57) app_init: ELF file SHA256:  29751b3f6...
+I (57) app_init: ESP-IDF:          v5.5.7
+I (57) efuse_init: Min chip rev:     v0.0
+I (57) efuse_init: Max chip rev:     v0.99
+I (57) efuse_init: Chip rev:         v0.3
+I (57) heap_init: Initializing. RAM available for dynamic allocation:
+I (57) heap_init: At 3FC9C228 len 0004D4E8 (309 KiB): RAM
+I (57) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (57) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (57) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (58) spi_flash: detected chip: issi
+I (58) spi_flash: flash io: dio
+I (59) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (59) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (59) main_task: Started on CPU0
+I (62) main_task: Calling app_main()
+E (74) hotspot: Missing or invalid config.txt. Use USB to configure the hotspot.
+Locked setup SSID checked
+I (76) esp_netif_lwip: DHCP server started on interface WIFI_AP_DEF with IP: 192.168.4.1
+I (78) hotspot: Wi-Fi ready. Waiting for mobile data.
+I (78) main_task: Returned from app_main()
+CHECKS COMPLETE locked

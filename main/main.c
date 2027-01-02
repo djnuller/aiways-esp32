@@ -16,12 +16,16 @@
 #include "driver/gpio.h"
 #include "status.h"
 #include "config.h"
-#include "carrier.h"
+#include "search.h"
 
 #define LTE_READY BIT0
 #define AP_READY BIT1
 #define PEER_CLOSED BIT2
 #define PPP_STOPPED BIT3
+#define PPP_UP BIT4
+#define PPP_FAILED BIT5
+#define DETACHED BIT6
+static bool automatic;
 static EventGroupHandle_t events;
 static const char *TAG = "hotspot";
 static const usb_modem_id_t devices[] = {{.match_id = {USB_DEVICE_ID_MATCH_VID_PID, 0x1e0e, 0x9011},
@@ -41,6 +45,16 @@ bool boot_pressed(void) { return gpio_get_level(GPIO_NUM_0) == 0; }
 
 static void modem_progress(const char *step, int signal)
 {
+    if (!strcmp(step, "usb")) {
+        xEventGroupSetBits(events, DETACHED);
+    } else if (!strcmp(step, "sync")) {
+        xEventGroupClearBits(events, DETACHED);
+    } else if (!strcmp(step, "dial")) {
+        xEventGroupClearBits(events, PPP_UP | PPP_FAILED);
+    } else if (!strcmp(step, "accepted")) {
+        xEventGroupSetBits(events, LTE_READY);
+        return;
+    }
     status_step(step, signal);
     // The old PPP session can take several seconds to close after USB removal.
     // Wait in the modem task only. The AP and the status server remain available.
@@ -63,10 +77,10 @@ static void link_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         }
     } else if (base == NETIF_PPP_STATUS && id == NETIF_PPP_ERRORNONE) {
         // GOT_IP may replay a stale address before a reconnect finishes. Wait for PPP success.
-        xEventGroupSetBits(events, LTE_READY);
+        xEventGroupSetBits(events, automatic ? PPP_UP : LTE_READY);
     } else if (base == IP_EVENT && id == IP_EVENT_PPP_LOST_IP) {
         status_step("lost", -1);
-        xEventGroupSetBits(events, PEER_CLOSED | PPP_STOPPED);
+        xEventGroupSetBits(events, PEER_CLOSED | PPP_STOPPED | PPP_FAILED);
     } else if (base == IOT_ETH_EVENT && id == IOT_ETH_EVENT_DISCONNECTED) {
         status_step("usb", -1);
     } else if (base == NETIF_PPP_STATUS) {
@@ -79,6 +93,7 @@ static void link_event(void *arg, esp_event_base_t base, int32_t id, void *data)
         if (id == NETIF_PPP_CONNECT_FAILED ||
             (id > 0 && id < NETIF_PP_PHASE_OFFSET && id != NETIF_PPP_ERRORUSER)) {
             status_step("ppp_error", -1);
+            xEventGroupSetBits(events, PPP_FAILED);
         }
     }
 }
@@ -144,6 +159,37 @@ static bool read_settings(hotspot_config_t *cfg)
            parse_config(raw, sizeof(raw), cfg);
 }
 
+// Only the modem task waits for a new PPP session. Wi-Fi and HTTP stay available.
+static esp_err_t validate_connection(bool dialed)
+{
+    if (dialed) {
+        EventBits_t bits = xEventGroupWaitBits(events, PPP_UP | PPP_FAILED | DETACHED, pdFALSE,
+                                               pdFALSE, pdMS_TO_TICKS(35000));
+        if ((bits & PPP_UP) && !(bits & (PPP_FAILED | DETACHED))) {
+            if (!search_enabled()) {
+                return ESP_OK;
+            }
+            status_step("checking", -1);
+            esp_netif_t *wan = usbh_modem_get_netif();
+            if (wan && esp_netif_set_default_netif(wan) == ESP_OK && check_internet() &&
+                !(xEventGroupGetBits(events) & (PPP_FAILED | DETACHED))) {
+                status_verified(remember_apn());
+                return ESP_OK;
+            }
+        }
+    }
+    if (!search_enabled()) {
+        return ESP_ERR_TIMEOUT;
+    }
+    return more_apns() ? ESP_ERR_NOT_FINISHED : ESP_FAIL;
+}
+
+static bool wait_for_shutdown(void)
+{
+    status_step("switching", -1);
+    return wait_for(PPP_STOPPED, 16000);
+}
+
 static esp_err_t start_modem(const hotspot_config_t *cfg)
 {
     xEventGroupSetBits(events, PPP_STOPPED);
@@ -161,9 +207,12 @@ static esp_err_t start_modem(const hotspot_config_t *cfg)
     if (result != ESP_OK) {
         return result;
     }
-    bool automatic = !strcmp(cfg->apn, AUTOMATIC_APN);
+    automatic = !strcmp(cfg->apn, AUTOMATIC_APN);
     usbh_modem_config_t modem = {
-        .select_apn = automatic ? detect_apn : NULL,
+        .select_apn = automatic ? choose_apn : NULL,
+        .validate = automatic ? validate_connection : NULL,
+        .wait_for_shutdown = wait_for_shutdown,
+        .restore = restore_profile,
         .progress = modem_progress,
         .modem_id_list = devices,
         .at_tx_buffer_size = 512,

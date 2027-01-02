@@ -199,7 +199,7 @@ esp_err_t modem_at_write_response_done(at_handle_t at_handle, size_t write_len)
     /* check end of "\r\n" lines */
     if (len > 4 && (strcmp(&lines[len - 2], "\r\n") == 0)) {
         if (at_hdl->handle_line == NULL) {
-            ESP_LOGW(TAG, "AT parser handle_line is NULL but receive: \"%s\"", lines);
+            ESP_LOGW(TAG, "Ignored unsolicited modem response");
             return ESP_ERR_INVALID_STATE;
         }
         if (at_hdl->skip_first_line) {

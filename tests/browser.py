@@ -15,12 +15,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: requests.append(r.url))
     page.goto(url)
-    assert page.locator(".version").inner_text() == "v1.0.3 · Beta"
+    assert page.locator(".version").inner_text() == "v1.0.4 · Beta"
     assert "Made with Astra 6.3-high" in page.locator("footer").inner_text()
     assert (
         page.get_by_text("Simulator & tests")
         .get_attribute("href")
-        .endswith("/v1.0.3/tests/qemu")
+        .endswith("/v1.0.4/tests/qemu")
     )
     assert page.locator("#count").inner_text() == "9 / 32 bytes"
     pins = page.locator("[data-pin]")

@@ -122,15 +122,16 @@ static bool read_brand(at_handle_t modem, const char *response)
     return true;
 }
 
-const char *detect_apn(at_handle_t modem)
+const char *detect_apn(at_handle_t modem, bool *danish_network)
 {
     // Called after home registration, before dial-up, on every new modem session.
     detection_t result = {0};
     if (modem_at_send_command(modem, "AT+CPSI?", 3000, read_network, &result) == ESP_OK &&
         !strncmp(result.network, "238-", 4)) {
+        *danish_network = true;
         modem_at_send_command(modem, "AT+CSPN?", 3000, read_brand, &result);
     }
     const carrier_t *match = result.carrier;
-    status_carrier(result.network, match ? match->name : "", match ? match->apn : "");
+    status_carrier(result.network, match ? match->name : "");
     return match ? match->apn : NULL;
 }

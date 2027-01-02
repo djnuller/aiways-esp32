@@ -8,7 +8,7 @@ Turn a **Waveshare ESP32-S3-A7670E-4G with 16 MB of flash** into a portable Wi-F
 
 **Beta.** This project has been built and tested in software. USB flashing, modem behaviour and internet sharing still need testing on a physical board. This independent firmware has no Waveshare admin page or RGB status indicator. It does not support SIM7670G.
 
-## Version 1.0.3
+## Version 1.0.4
 
 **Upgrading from an earlier version** requires **Full install**. Have the SSID, password and APN ready or load your saved config.txt. **100% · Transfer verified** means the USB writes passed verification. Follow the switch instructions and join your Wi-Fi, even if your phone warns about missing internet.
 
@@ -23,14 +23,22 @@ All connected clients can read the network code, recognized provider and APN ove
 
 ### Danish APN suggestions
 
-New installations default to `@auto`. After home registration, the board checks the LTE network code with `AT+CPSI?`. On Danish LTE networks (238) it matches the SIM provider name from `AT+CSPN?` against the [local list](main/carrier.c). There is no web lookup. This feature never requests the IMSI or ICCID. See [SIMCom's manual, sections 4.2.9 and 6.2.9](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=167).
+**Automatic search** is the default for new installs. Select `@auto` in the APN field. The board searches on connection and when reconnecting after mobile link loss. There is no ongoing monitoring of an established link.
 
-The board has **17 automatic APN profiles**. It compares full names, ignoring letter case and spaces at either end. A SIM that reports the host network name can still select the wrong profile.
+1. After Danish LTE home registration (238), try the last confirmed APN for this SIM first. Next, try the [local profile for one of 17 providers](main/carrier.c) or the modem's current profile if neither a saved APN nor a suggestion exists.
+2. If setup, dial-up, PPP negotiation or the internet check fails, try the next APN. The table contains six distinct standard APNs. Each is tried at most once per search. The Danish search requires a confirmed network code and home registration.
+3. The [local page](http://192.168.4.1/) shows attempt number, APN and result. **Saved** means a previously verified choice, **SIM** a provider match, **Modem** the current profile and **Fallback** another candidate. **Verified · saved for this SIM** confirms both the check and local storage. A working connection can still be used without a readable card number, named APN or writable storage.
+4. A complete search may take several minutes. On exhaustion the board tries to restore a readable, simple IPv4 profile. The modem may otherwise retain the last attempt. Wi-Fi and local controls remain available. Enter the provider's APN or save `@auto` again to retry.
 
-- **No APN on file** means the board can display the provider name but has no confirmed internet APN. This applies to eesy, Nettalk, HALLO, Duka/dukaTALE and Flexii.
-- **No match** means the SIM name or Danish LTE network code is missing or unrecognized. In both cases the board tries the existing modem profile without writing a new one. It might still be set for a previous SIM.
+A manual APN takes priority and persists across SIM swaps. A blank USB APN keeps the modem profile. Both disable search, card lookup and connectivity checks. Power off before changing the SIM.
 
-If internet works, keep the current settings. Otherwise stay on Wi-Fi and enter the provider's APN on the local page. A manual APN takes priority and persists across SIM swaps. Select **Automatic · Danish SIM** to enable detection again. Power off before changing the SIM.
+#### Privacy and data usage
+
+In automatic mode the board reads the network code, provider label and SIM card number (ICCID) locally via [SIMCom AT commands](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=154). ESP32 flash holds a board-salted hash and working APN for up to four SIMs. The card number is never shown on the page or sent to a server. A new **Full install** clears the ESP32 history.
+
+After PPP connects the board tries a TCP connection to Cloudflare (1.1.1.1) and if needed Google (8.8.8.8) on port 443. These checks use a small amount of mobile data and expose the mobile public IP address to the services. The board sends no HTTP request, DNS query or other application payload. Reaching either endpoint passes the check. Private networks may block both endpoints, and successful checks cannot guarantee DNS or any specific site works.
+
+eesy, Nettalk, HALLO, Duka/dukaTALE and Flexii are recognized by name without a fixed APN. SIM labels can reflect the host network. Check your subscription if automatic selection fails.
 
 YouSee, Telenor and UnoTel use third-party references. Some links below are mobile setup guides. The OiSTER suggestion is for routers. Confirm the APN for your subscription with the provider.
 

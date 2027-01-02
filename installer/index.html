@@ -223,7 +223,11 @@
             <option value="websp">Waoo Mobil · websp</option>
             <option value="internet">YouSee · internet</option>
           </select>
-          <small>Use @auto for 17 Danish providers. If no APN matches, the modem keeps its profile. You can enter your plan’s internet APN here.</small>
+          <small>
+            @auto tries Danish APNs and remembers a working one per SIM on this board.
+            It checks access via TCP port 443 on 1.1.1.1 and, if needed, 8.8.8.8.
+            These services see your mobile IP. Enter a manual APN to skip the checks.
+          </small>
           <details id="more">
             <summary>More settings</summary>
             <div class="grid">

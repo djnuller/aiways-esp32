@@ -8,7 +8,7 @@ Et 2,4 GHz WPA2-hotspot til **Waveshare ESP32-S3-A7670E-4G med 16 MB flash**. US
 
 **Beta.** Koden er bygget, og filformatet og installationslogikken er testet i software. Der mangler en fysisk test af USB-overførsel, modem og internetdeling. Dette er selvstændig firmware uden Waveshares adminside og RGB-status. Den er ikke til SIM7670G.
 
-## Version 1.0.3
+## Version 1.0.4
 
 **Opgradering fra en tidligere version** kræver **Full install**. Hav SSID, kodeord og APN klar, eller indlæs en gemt config.txt. **100 % · Transfer verified** bekræfter, at overførslen via USB er kontrolleret. Følg vejledningen til kontakterne og tilslut telefonen til dit Wi-Fi, også hvis den melder, at der mangler internet.
 
@@ -23,14 +23,22 @@ Alle på hotspottet kan se netkode, eventuelt genkendt udbydernavn og APN via lo
 
 ### Danske APN-forslag
 
-Nye installationer bruger `@auto`. Efter registrering på hjemmenetværket læser boardet netkoden med `AT+CPSI?`. På danske LTE-net (238) sammenligner det SIM-kortets udbydernavn fra `AT+CSPN?` med [den lokale liste](main/carrier.c). Der er intet webopslag. Funktionen læser hverken IMSI eller ICCID. Se [SIMComs manual, afsnit 4.2.9 og 6.2.9](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=167).
+**Automatisk søgning** er standard for nye installationer. Vælg `@auto` i APN-feltet. Boardet søger ved opkobling og genopkobling efter tab af mobilforbindelsen. Det tester ikke løbende en etableret forbindelse.
 
-Boardet har **17 automatiske APN-profiler**. Det matcher hele SIM-navnet uden at skelne mellem store og små bogstaver og ser bort fra mellemrum i enderne. Hvis SIM-kortet angiver værtsselskabets navn, kan den valgte profil stadig være forkert.
+1. Efter registrering på et dansk LTE-hjemmenet (238) prøver boardet først den APN, som virkede med samme SIM-kort sidst. Ellers bruger det en af [17 lokale udbyderprofiler](main/carrier.c) eller modemets nuværende profil ved ukendt SIM-navn.
+2. Ved afvist opsætning, mislykket opkald, manglende PPP-forbindelse eller fejlet internettest prøver det næste APN. Der er seks forskellige standardværdier i tabellen. Hver prøves højst én gang pr. søgning. På et ukendt net, ved roaming eller uden registrering starter boardet ingen dansk APN-søgning.
+3. På [statussiden](http://192.168.4.1/) kan du følge forsøgsnummer, APN og resultat. **Saved** viser et tidligere gemt valg, **SIM** et opslag på udbydernavn, **Modem** den nuværende profil og **Fallback** et alternativ. **Verified · saved for this SIM** bekræfter en vellykket test og lokal lagring. Uden læsbart kortnummer, navngivet APN eller tilgængelig lagring kan forbindelsen stadig bruges.
+4. Søgningen kan tage flere minutter. Hvis alle forsøg fejler, forsøger boardet at gendanne en aflæselig, enkel IPv4-profil. Modemmet kan ellers beholde den sidst afprøvede indstilling. Wi-Fi og statussiden forbliver tilgængelige. Indtast udbyderens internet-APN manuelt eller gem `@auto` igen for at starte forfra.
 
-- **No APN on file** betyder, at Wi-Fi-siden kan vise selskabets navn, men at vi mangler en bekræftet internet-APN. Det gælder eesy, Nettalk, HALLO, Duka/dukaTALE og Flexii.
-- **No match** betyder, at der mangler et genkendeligt SIM-navn eller en dansk LTE-netkode. Begge beskeder betyder, at firmwaren prøver modemets eksisterende profil uden at skrive en ny. Profilen kan stamme fra et tidligere kort.
+En manuel APN har forrang og bevares ved SIM-skift. En tom APN i USB-konfigurationen lader modemets egen profil stå. Begge valg slår søgning, kortopslag og forbindelsestest fra. Sluk helt før skift af SIM.
 
-Hvis internet virker, behøver du ikke ændre noget. Ellers kan du blive på Wi-Fi og indtaste selskabets APN manuelt på statussiden. En manuel APN har forrang og bevares ved SIM-skift. Vælg **Automatic · Danish SIM** for at vende tilbage til automatisk valg. Sluk helt før skift af SIM.
+#### Privatliv og datatrafik
+
+I automatisk tilstand læser boardet netkode, udbydernavn og SIM-kortnummer (ICCID) lokalt med [SIMComs AT-kommandoer](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=154). Det gemmer en lokalt saltet hashværdi og en fungerende APN for op til fire kort i ESP32-flash. Kortnummeret vises ikke på siden og sendes ikke til en server. En ny **Full install** fjerner historikken fra ESP32.
+
+Efter PPP-opkobling prøver boardet en TCP-forbindelse til Cloudflare (1.1.1.1) og ved behov Google (8.8.8.8) på port 443. Det bruger lidt mobildata. Tjenesterne kan se mobilforbindelsens offentlige IP-adresse. Der sendes ingen forespørgsel til en hjemmeside, DNS-opslag eller andre applikationsdata. Testen bekræfter, at mindst én adresse svarer. Den kan fejle på private net eller lykkes, selvom DNS eller en bestemt hjemmeside ikke virker.
+
+eesy, Nettalk, HALLO, Duka/dukaTALE og Flexii genkendes på navnet uden fast APN. Et SIM-kort kan vise værtsnettets navn. Tjek altid abonnementet, hvis automatisk valg fejler.
 
 Kilderne til YouSee, Telenor og UnoTel er tredjepartsoplysninger. Flere kilder gælder telefoner. OiSTER-forslaget er til routere. Brug altid udbyderens vejledning til netop dit abonnement.
 

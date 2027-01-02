@@ -11,7 +11,7 @@ state = {
     "signal": -1,
     "clients": 1,
     "boot": 1,
-    "version": "1.0.3",
+    "version": "1.0.4",
     "apn": "@auto",
     "usb": "test.example",
     "writable": 1,
@@ -71,13 +71,24 @@ with sync_playwright() as pw:
     field = page.locator("#apn")
     expect(field).to_have_value("bredband.oister.dk")
     page.fill("#apn", "private.example")
-    state.update(stage="sim", failed=1)
+    state.update(stage="checking", attempt=1, total=7, source="Modem")
+    expect(page.locator("#title")).to_have_text("Checking internet access")
+    expect(page.locator("#progress")).to_contain_text("APN 1 of 7")
+    state.update(stage="switching", attempt=2, source="Fallback", selected="internet")
+    expect(page.locator("#title")).to_have_text("Trying another APN")
+    state.update(stage="exhausted", failed=1)
+    expect(page.locator("#title")).to_have_text("No working APN found")
     expect(page.locator("#badge")).to_have_text("Stopped")
     expect(field).to_have_value("private.example")
     state.update(
         stage="online",
         failed=0,
         signal=19,
+        verified=1,
+        saved=1,
+        source="Saved",
+        attempt=1,
+        total=6,
         carrier="OiSTER",
         selected="bredband.oister.dk",
     )
@@ -86,6 +97,7 @@ with sync_playwright() as pw:
     expect(page.locator("#brand")).to_have_text("OiSTER")
     expect(page.locator("#plmn")).to_have_text("238-06")
     expect(page.locator("#current")).to_have_text("Automatic · bredband.oister.dk")
+    expect(page.locator("#search")).to_contain_text("Verified · saved for this SIM")
     assert page.locator(".track .ok").count() == 7
     if os.getenv("SCREENSHOTS"):
         page.set_viewport_size({"width": 390, "height": 844})

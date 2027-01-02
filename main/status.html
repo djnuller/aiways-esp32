@@ -190,8 +190,16 @@
       footer {
         padding: 6px 0;
       }
+      #search {
+        background: #e2f5eb;
+        border-left: 3px solid #087355;
+        padding: 10px;
+      }
+      #progress,
       #current {
         overflow-wrap: anywhere;
+      }
+      #current {
         font-weight: 600;
       }
     </style>
@@ -240,6 +248,7 @@
       <section>
         <h2>Carrier settings</h2>
         <p>Configured APN · <span id="current">—</span></p>
+        <p id="search" role="status" hidden></p>
         <p id="unmatched" hidden>
           If internet works, keep these settings. Otherwise enter your provider’s internet APN
           below. The modem may still have the profile from a previous SIM.
@@ -274,7 +283,11 @@
           <option value="websp">Waoo Mobil · websp</option>
           <option value="internet">YouSee · internet</option>
         </select>
-        <small>Use @auto for 17 Danish providers. If no APN matches, the modem keeps its profile. You can enter your plan’s internet APN here.</small>
+        <small>
+          @auto tries Danish APNs and remembers a working one per SIM on this board.
+          It checks access via TCP port 443 on 1.1.1.1 and, if needed, 8.8.8.8.
+          These services see your mobile IP. Enter a manual APN to skip the checks.
+        </small>
         <p id="restore"></p>
         <p>
           Hold <strong>BOOT</strong> on the running board while selecting Save. Release it once
@@ -322,6 +335,21 @@
           "Connecting mobile data",
           "Waiting for a mobile IP address. Check the carrier APN below if this persists.",
         ],
+        checking: [
+          6,
+          "Checking internet access",
+          "The mobile link is up. Waiting for a TCP connection before saving this APN.",
+        ],
+        switching: [
+          6,
+          "Trying another APN",
+          "Wi-Fi stays on while the modem reconnects. You can still set an APN manually.",
+        ],
+        exhausted: [
+          6,
+          "No working APN found",
+          "Check your plan or enter an APN below. Some networks block both test addresses.",
+        ],
         ppp_error: [
           6,
           "Mobile data failed",
@@ -361,12 +389,17 @@
         const [level, title, hint] = steps[state.stage];
         const ready = state.stage === "online" && !state.failed;
         el("title").textContent = title;
-        el("hint").textContent = hint;
+        el("hint").textContent =
+          ready && state.verified
+            ? "Internet check passed at connection time. Open a website to confirm browsing."
+            : hint;
         el("badge").textContent = ready ? "✓ Ready" : state.failed ? "Stopped" : "Wi-Fi only";
         el("badge").classList.toggle("good", ready);
         el("progress").textContent = state.failed
           ? "Check failed · Fix the issue and restart"
-          : level + " of 7 checks complete";
+          : state.attempt && !ready
+            ? "APN " + state.attempt + " of " + state.total + " · " + (state.selected || "Modem profile")
+            : level + " of 7 checks complete";
         const track = document.querySelector(".track");
         track.replaceChildren();
         for (let i = 0; i < 7; i++) {
@@ -387,12 +420,22 @@
         el("plmn").textContent = state.network || (automatic ? "Unknown" : "Not checked");
         el("brand").textContent = state.carrier || (automatic ? "Unknown" : "Not checked");
         const noProfile = automatic && state.checked && !state.selected;
-        el("unmatched").hidden = !noProfile;
+        el("unmatched").hidden = !noProfile || !!state.attempt;
+        const search = el("search");
+        search.hidden = !automatic || !state.attempt;
+        if (!search.hidden) {
+          let result = "Checking";
+          if (state.failed) result = "Stopped";
+          else if (ready && state.verified)
+            result = state.saved ? "Verified · saved for this SIM" : "Verified · not saved";
+          search.textContent = state.source + " · " + state.attempt + " of " + state.total + " · " + result;
+        }
         let current = state.apn || "Modem setting";
         if (automatic) {
           current = "Automatic · waiting for registration";
           if (state.selected) current = "Automatic · " + state.selected;
-          if (noProfile)
+          if (state.stage === "exhausted") current = "Automatic · search stopped";
+          else if (noProfile)
             current = state.carrier
               ? "No APN on file · using modem profile"
               : "No match · using modem profile";
@@ -441,7 +484,7 @@
           el("hint").textContent =
             "Reconnect to the hotspot and stay on Wi-Fi. This page will retry.";
           el("progress").textContent = "Live status unavailable";
-          el("unmatched").hidden = true;
+          el("unmatched").hidden = el("search").hidden = true;
           el("current").textContent = "—";
           document.querySelector(".track").replaceChildren();
           for (const node of document.querySelectorAll("dd")) node.textContent = "—";

@@ -66,7 +66,10 @@ typedef struct {
     bool auto_connect;
     EventGroupHandle_t evt_hdl;
     iot_eth_netif_glue_handle_t glue;
-    const char *(*select_apn)(at_handle_t modem);
+    const char *(*select_apn)(at_handle_t modem, const char *context, bool retry);
+    esp_err_t (*validate)(bool dialed); // ESP_ERR_NOT_FINISHED requests the next profile.
+    bool (*wait_for_shutdown)(void);
+    void (*restore)(at_handle_t modem);
     void (*progress)(const char *step, int signal);
     usbh_modem_pdp_config_t pdp;
 } modem_board_t;
@@ -108,12 +111,12 @@ static void modem_board_clear_pdp_context_config(void)
     memset(&g_modem_board->pdp, 0, sizeof(g_modem_board->pdp));
 }
 
-static esp_err_t modem_board_configure_pdp_context(at_handle_t at_parser)
+static esp_err_t modem_board_configure_pdp_context(at_handle_t at_parser, const char *context, bool retry)
 {
     ESP_RETURN_ON_FALSE(at_parser != NULL, ESP_ERR_INVALID_ARG, TAG, "Invalid AT parser");
-    // A detected profile is session-local. Leave the modem unchanged on an unknown SIM.
+    // A NULL result uses the current profile without writing to the modem.
     if (g_modem_board->select_apn) {
-        const char *apn = g_modem_board->select_apn(at_parser);
+        const char *apn = g_modem_board->select_apn(at_parser, context, retry);
         if (!apn) {
             return ESP_OK;
         }
@@ -201,8 +204,55 @@ void usbh_modem_peer_closed(void)
     }
 }
 
+// Keep the AP and HTTP server running while only the PPP transport is recycled.
+static esp_err_t end_attempt(iot_eth_driver_t *driver)
+{
+    ESP_RETURN_ON_ERROR(iot_eth_stop(g_modem_board->eth_handle), TAG, "Cannot stop PPP");
+    if (!g_modem_board->wait_for_shutdown() || g_modem_board->modem_stage != STAGE_START_PPP) {
+        return ESP_FAIL;
+    }
+    esp_modem_dte_reset_session(driver);
+    return esp_modem_dte_sync(driver);
+}
+
+static esp_err_t dial_profile(iot_eth_driver_t *driver, const char *context, bool retry)
+{
+    at_handle_t parser = esp_modem_dte_get_atparser(driver);
+    esp_err_t result = modem_board_configure_pdp_context(parser, context, retry);
+    if (result == ESP_OK) {
+        report_step("dial", -1);
+        result = esp_modem_dte_dial_up(driver);
+    }
+    bool dialed = result == ESP_OK;
+    if (dialed) {
+        ESP_RETURN_ON_ERROR(iot_eth_start(g_modem_board->eth_handle), TAG, "Failed to start PPP driver");
+        esp_modem_dte_on_stage_changed(driver, IOT_ETH_LINK_UP);
+    }
+    if (!g_modem_board->validate) {
+        return result;
+    }
+
+    result = g_modem_board->validate(dialed);
+    if (g_modem_board->modem_stage != STAGE_START_PPP) {
+        // USB was unplugged while awaiting PPP or testing the route.
+        if (dialed) {
+            iot_eth_stop(g_modem_board->eth_handle);
+        }
+        return ESP_FAIL;
+    }
+    if (dialed && result != ESP_OK) {
+        ESP_RETURN_ON_ERROR(end_attempt(driver), TAG, "Could not resync modem");
+    }
+    if (result == ESP_FAIL) {
+        g_modem_board->restore(parser);
+        report_step("exhausted", -1);
+    }
+    return result;
+}
+
 static void _modem_daemon_task(void *param)
 {
+    bool retry = false;
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     esp_err_t ret = ESP_OK;
 
@@ -233,6 +283,7 @@ static void _modem_daemon_task(void *param)
             vTaskDelay(pdMS_TO_TICKS(100));
             break;
         case STAGE_SYNC:
+            retry = false;
             report_step("sync", -1);
             ret = modem_sync_state(dte_drv);
             ESP_GOTO_ON_ERROR(ret, _ppp_abort, TAG, "Modem sync failed!");
@@ -288,7 +339,6 @@ static void _modem_daemon_task(void *param)
 
             char str[128] = {0};
             at_cmd_get_pdp_context(at_parser, str, sizeof(str));
-            ESP_LOGI(TAG, "PDP context: \"%s\"", str);
 
             report_step("network", result.rssi);
             ESP_LOGI(TAG, "Check network registration...");
@@ -298,16 +348,21 @@ static void _modem_daemon_task(void *param)
 
             report_step("apn", -1);
             ESP_LOGI(TAG, "Check PDP context...");
-            ret = modem_board_configure_pdp_context(at_parser);
-            ESP_GOTO_ON_ERROR(ret, _ppp_abort, TAG, "PDP context setup failed");
-
-            report_step("dial", -1);
-            ESP_LOGI(TAG, "PPP Dial up...");
-            ret = esp_modem_dte_dial_up(dte_drv);
+            ret = dial_profile(dte_drv, str, retry);
+            if (g_modem_board->modem_stage != STAGE_START_PPP) {
+                break;
+            }
+            if (ret == ESP_ERR_NOT_FINISHED && g_modem_board->validate) {
+                retry = true;
+                report_step("switching", -1);
+                vTaskDelay(pdMS_TO_TICKS(1500));
+                goto _stage_succeed;
+            }
             if (ret == ESP_OK) {
-                ESP_GOTO_ON_ERROR(iot_eth_start(g_modem_board->eth_handle), _ppp_abort, TAG, "Failed to start PPP driver");
-                esp_modem_dte_on_stage_changed(dte_drv, IOT_ETH_LINK_UP);
                 g_modem_board->modem_stage = STAGE_RUNNING;
+                if (g_modem_board->validate) {
+                    report_step("accepted", -1);
+                }
                 goto _stage_succeed;
             }
 _ppp_abort:
@@ -342,6 +397,8 @@ esp_err_t usbh_modem_install(const usbh_modem_config_t *config)
 {
     ESP_RETURN_ON_FALSE(g_modem_board == NULL, ESP_ERR_INVALID_STATE, TAG, "Modem has been installed");
     ESP_RETURN_ON_FALSE(config != NULL, ESP_ERR_INVALID_ARG, TAG, "Modem config can not be NULL");
+    ESP_RETURN_ON_FALSE(!config->validate || (config->select_apn && config->wait_for_shutdown && config->restore),
+                        ESP_ERR_INVALID_ARG, TAG, "Incomplete profile callbacks");
     ESP_RETURN_ON_FALSE(config->modem_id_list != NULL, ESP_ERR_INVALID_ARG, TAG, "Modem ID list can not be NULL");
     ESP_RETURN_ON_FALSE(config->at_tx_buffer_size, ESP_ERR_INVALID_ARG, TAG, "AT TX buffer size can not be 0");
     ESP_RETURN_ON_FALSE(config->at_rx_buffer_size, ESP_ERR_INVALID_ARG, TAG, "AT RX buffer size can not be 0");
@@ -357,6 +414,9 @@ esp_err_t usbh_modem_install(const usbh_modem_config_t *config)
     ESP_LOGI(TAG, "iot_usbh_modem, version: %d.%d.%d", IOT_USBH_MODEM_VER_MAJOR, IOT_USBH_MODEM_VER_MINOR, IOT_USBH_MODEM_VER_PATCH);
     g_modem_board = calloc(1, sizeof(modem_board_t));
     ESP_RETURN_ON_FALSE(g_modem_board != NULL, ESP_ERR_NO_MEM, TAG, "Failed to allocate modem board");
+    g_modem_board->validate = config->validate;
+    g_modem_board->wait_for_shutdown = config->wait_for_shutdown;
+    g_modem_board->restore = config->restore;
     g_modem_board->select_apn = config->select_apn;
     g_modem_board->progress = config->progress;
     if (config->pdp.enable) {
@@ -416,7 +476,7 @@ esp_err_t usbh_modem_install(const usbh_modem_config_t *config)
 
     /* Create Modem Daemon task */
     TaskHandle_t daemon_task_handle = NULL;
-    xTaskCreate(_modem_daemon_task, "modem_daemon", 1024 * 3, NULL, 5, &daemon_task_handle);
+    xTaskCreate(_modem_daemon_task, "modem_daemon", 1024 * 8, NULL, 5, &daemon_task_handle);
     ESP_GOTO_ON_FALSE(daemon_task_handle != NULL, ESP_ERR_NO_MEM, err, TAG, "Failed to create Modem Daemon Task");
     xTaskNotifyGive(daemon_task_handle);
     return ESP_OK;

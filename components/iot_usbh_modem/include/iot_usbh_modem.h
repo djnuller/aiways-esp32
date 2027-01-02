@@ -30,7 +30,10 @@ typedef struct {
  */
 typedef struct {
     // Aiways: optional APN and progress callbacks for modem setup.
-    const char *(*select_apn)(at_handle_t modem);
+    const char *(*select_apn)(at_handle_t modem, const char *context, bool retry);
+    esp_err_t (*validate)(bool dialed); // ESP_ERR_NOT_FINISHED requests the next profile.
+    bool (*wait_for_shutdown)(void);
+    void (*restore)(at_handle_t modem);
     void (*progress)(const char *step, int signal);
     const usb_modem_id_t *modem_id_list;    /*!< USB modem ID list */
     size_t at_tx_buffer_size;           /*!< AT command tx buffer size */
