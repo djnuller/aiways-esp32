@@ -11,7 +11,7 @@ state = {
     "signal": -1,
     "clients": 1,
     "boot": 1,
-    "version": "1.0.2",
+    "version": "1.0.3",
     "apn": "@auto",
     "usb": "test.example",
     "writable": 1,
@@ -60,6 +60,13 @@ with sync_playwright() as pw:
     expect(page.locator("#apn")).to_have_value("@auto")
     state.update(checked=1, network="238-06", stage="apn")
     expect(page.locator("#current")).to_contain_text("No match")
+    expect(page.locator("#unmatched")).to_be_visible()
+    state.update(carrier="Flexii")
+    expect(page.locator("#brand")).to_have_text("Flexii")
+    expect(page.locator("#current")).to_contain_text("No APN on file")
+    expect(page.locator("#unmatched")).to_be_visible()
+    page.select_option("#carrier", label="YouSee · internet")
+    expect(page.locator("#apn")).to_have_value("internet")
     page.select_option("#carrier", value="bredband.oister.dk")
     field = page.locator("#apn")
     expect(field).to_have_value("bredband.oister.dk")
@@ -75,6 +82,7 @@ with sync_playwright() as pw:
         selected="bredband.oister.dk",
     )
     expect(page.locator("#badge")).to_have_text("✓ Ready")
+    expect(page.locator("#unmatched")).to_be_hidden()
     expect(page.locator("#brand")).to_have_text("OiSTER")
     expect(page.locator("#plmn")).to_have_text("238-06")
     expect(page.locator("#current")).to_have_text("Automatic · bredband.oister.dk")

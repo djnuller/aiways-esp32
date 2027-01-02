@@ -107,7 +107,7 @@ test("The blank template can be loaded but never installed", () => {
 test("Settings only refuses a previous version even with a matching partition table", async () => {
   const loader = fake();
   const previous = fw.slice();
-  previous.set(new TextEncoder().encode("1.0.1"), 0x10030);
+  previous.set(new TextEncoder().encode("1.0.2"), 0x10030);
   loader.readFlash = async (address, length) => previous.slice(address, address + length);
   await assert.rejects(
     flash(loader, fw, raw, true, () => {}),
@@ -126,7 +126,13 @@ test("Both pages offer the same editable internet APNs", () => {
     });
   }
   const carriers = options("installer/index.html");
-  assert.equal(carriers.length, 9);
+  assert.equal(carriers.length, 18);
+  const profiles = readFileSync("main/carrier.c", "utf8");
+  for (const [apn, label] of carriers) {
+    if (apn === "@auto") continue;
+    const name = label.split(" · ")[0].replace(" router", "");
+    assert.ok(profiles.includes(`{"${name}", "${apn}"}`), label);
+  }
   assert.deepEqual(options("main/status.html"), carriers);
 });
 

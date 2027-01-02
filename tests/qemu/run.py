@@ -24,12 +24,36 @@ PROFILES = {
     "detect-tdc": ("238-01", "TDC", "internet"),
     "detect-greentel": ("238-20", "Greentel", "websp"),
     "detect-lyca": ("238-12", "Lycamobile", "data.lycamobile.dk"),
+    "detect-yousee": ("238-01", "  YouSee  ", "internet"),
+    "detect-telenor": ("238-02", "TELENOR", "internet"),
+    "detect-telenor-dk": ("238-02", "Telenor DK", "internet"),
+    "detect-telmore": ("238-01", "Telmore", "internet"),
+    "detect-altibox": ("238-01", "Altibox", "internet"),
+    "detect-unotel": ("238-01", "UnoTel", "internet"),
+    "detect-relatel": ("238-01", "Relatel", "internet"),
+    "detect-greenspeak": ("238-02", "GreenSpeak", "internet"),
+    "detect-lebara": ("238-02", "Lebara", "internet"),
+    "detect-waoo": ("238-20", "Waoo Mobil", "websp"),
+}
+# The page can identify a label without making a profile write.
+LABELS_ONLY = {
+    "label-eesy": ("238-01", "eesy", ""),
+    "label-nettalk": ("238-01", "NETTALK", ""),
+    "label-hallo": ("238-01", "HALLO", ""),
+    "label-duka": ("238-02", "Duka", ""),
+    "label-dukatale": ("238-02", "dukaTALE", ""),
+    "label-flexii": ("238-06", "Flexii", ""),
+}
+UNMATCHED = {
+    "unknown-yousee": ("238-01", "YouSee Business", ""),
+    "unknown-telenor": ("238-02", "Telenor reseller", ""),
     "unknown-sim": ("238-06", "3 Business Example", ""),
     "no-provider-name": ("238-06", None, ""),
     "foreign-network": ("240-01", "", ""),
 }
+DETECTION_CASES = {**PROFILES, **LABELS_ONLY, **UNMATCHED}
 DEFAULT_CASES = [
-    *PROFILES,
+    *DETECTION_CASES,
     *RELEASE_CONFIGS,
     "apn-save",
     "offline",
@@ -47,7 +71,7 @@ DEFAULT_CASES = [
 def check_release(case):
     """Observe the unchanged image until the unsupported Wi-Fi radio boundary."""
     with boot(case, production=True, cfg=RELEASE_CONFIGS[case]) as guest:
-        guest.wait("App version:      1.0.2")
+        guest.wait("App version:      1.0.3")
         guest.wait("phy_init: phy_version")
         invalid = any("Missing or invalid config" in line for line in guest.trace)
         assert invalid == (case != "release-valid")
@@ -79,7 +103,7 @@ def check_recovery(guest, case):
 
 
 def check_detection(case):
-    network, brand, apn = PROFILES[case]
+    network, brand, apn = DETECTION_CASES[case]
     with boot(case, cfg=CFG.replace(b"test.example", b"@auto")) as guest:
         guest.wait("Status page ready")
         guest.modem("ok" if apn else "auto", network=network, brand=brand, apn=apn)
@@ -88,7 +112,8 @@ def check_detection(case):
         assert state["apn"] == "@auto" and state["stage"] == "online"
         assert state["network"] == network and state["checked"]
         assert state["selected"] == apn
-        assert state["carrier"].lower() == (brand.lower() if apn else "")
+        expected = "" if case in UNMATCHED else brand.strip().lower()
+        assert state["carrier"].lower() == expected
         assert "0x1234" not in str(state) and "555" not in state["network"]
 
 
@@ -153,7 +178,7 @@ def main():
     for case in args.cases or DEFAULT_CASES:
         if case in RELEASE_CONFIGS:
             check_release(case)
-        elif case in PROFILES:
+        elif case in DETECTION_CASES:
             check_detection(case)
         elif case in DEFAULT_CASES or case == "timeout":
             check_simulation(case)

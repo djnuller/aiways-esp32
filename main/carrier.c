@@ -12,16 +12,42 @@ typedef struct {
 static const carrier_t danish[] = {
     {"3", "data.tre.dk"},
     {"3 DK", "data.tre.dk"},
+    {"Altibox", "internet"},
+    {"Altibox Mobil", "internet"},
     {"Call me", "websp"},
     {"Callme", "websp"},
     {"CBB", "internet"},
     {"CBB Mobil", "internet"},
+    {"GreenSpeak", "internet"},
     {"Greentel", "websp"},
+    {"Lebara", "internet"},
+    {"Lebara DK", "internet"},
+    {"Lebara Mobile", "internet"},
     {"Lyca Mobile", "data.lycamobile.dk"},
     {"Lycamobile", "data.lycamobile.dk"},
     {"Norlys", "www.internet.mtelia.dk"},
     {"OiSTER", "bredband.oister.dk"},
+    {"Relatel", "internet"},
     {"TDC", "internet"},
+    {"Telenor", "internet"},
+    {"Telenor DK", "internet"},
+    {"DK Telenor", "internet"},
+    {"Telenor Danmark", "internet"},
+    {"Telmore", "internet"},
+    {"UnoTel", "internet"},
+    {"Waoo", "websp"},
+    {"Waoo Mobil", "websp"},
+    {"YouSee", "internet"},
+    {"YouSee DK", "internet"},
+    {"YouSee Mobil", "internet"},
+
+    // Known SIM labels without a confirmed APN. Keep the existing modem profile.
+    {"Duka", NULL},
+    {"dukaTALE", NULL},
+    {"eesy", NULL},
+    {"Flexii", NULL},
+    {"HALLO", NULL},
+    {"Nettalk", NULL},
 };
 
 typedef struct {
@@ -77,9 +103,14 @@ static bool read_brand(at_handle_t modem, const char *response)
         return true;
     }
     start++;
+    start += strspn(start, " ");
     size_t length = strcspn(start, "\"\r\n");
     if (start[length] != '"') {
         return true;
+    }
+    // Padding inside the quotes is common. Keep whole-name matching for resellers.
+    while (length && start[length - 1] == ' ') {
+        --length;
     }
     for (size_t i = 0; i < sizeof(danish) / sizeof(*danish); ++i) {
         if (strlen(danish[i].name) == length && !strncasecmp(start, danish[i].name, length)) {

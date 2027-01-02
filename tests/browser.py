@@ -15,12 +15,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.on("request", lambda r: requests.append(r.url))
     page.goto(url)
-    assert page.locator(".version").inner_text() == "v1.0.2 · Beta"
+    assert page.locator(".version").inner_text() == "v1.0.3 · Beta"
     assert "Made with Astra 6.3-high" in page.locator("footer").inner_text()
     assert (
         page.get_by_text("Simulator & tests")
         .get_attribute("href")
-        .endswith("/v1.0.2/tests/qemu")
+        .endswith("/v1.0.3/tests/qemu")
     )
     assert page.locator("#count").inner_text() == "9 / 32 bytes"
     pins = page.locator("[data-pin]")
@@ -46,6 +46,12 @@ with TemporaryDirectory() as tmp, sync_playwright() as pw:
         )
     page.click("#hotspot")
     assert page.input_value("#apn") == "@auto"
+    for provider in ("YouSee", "Telenor", "Telmore", "Lebara"):
+        page.fill("#apn", "old.apn")
+        page.select_option("#carrier", label=f"{provider} · internet")
+        assert page.input_value("#apn") == "internet"
+    page.select_option("#carrier", label="Waoo Mobil · websp")
+    assert page.input_value("#apn") == "websp"
     page.select_option("#carrier", label="Call me · websp")
     assert page.input_value("#apn") == "websp"
     page.select_option("#carrier", value="bredband.oister.dk")

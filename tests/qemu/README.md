@@ -1,6 +1,6 @@
 # ESP32-S3 hotspot simulator
 
-[Results for v1.0.2](results/README.md) · [Raw logs](results/v1.0.2/) · [Earlier observations](results/v1.0.0/)
+[Results for v1.0.3](results/README.md) · [Raw logs](results/v1.0.3/) · [Earlier observations](results/v1.0.0/)
 
 Run on Linux without a board, SIM or public internet connection once the tools are installed. **Never flash sim.bin.** The three release cases use the unmodified firmware/firmware.bin. The remaining cases compile the same application with synthetic peripherals.
 
@@ -42,4 +42,4 @@ Use `python tests/qemu/run.py offline locked apn-save` to test startup without L
 
 For the views, install Playwright for Python with Chromium. From the project root run `npm ci`, `npm test`, `npm run build`, `python tests/browser.py` and `python tests/status.py`. Set CHROME to your browser executable when using an existing Chrome installation. The local page test intercepts all requests and supplies synthetic states. No board is needed.
 
-Use `python tests/qemu/run.py detect-3 detect-oister unknown-sim no-provider-name foreign-network` for APN selection. Both 3 and OiSTER use the same synthetic serving network here. The test verifies the actual PDP command sent before dialing. Unknown names, a rejected provider query and foreign networks must leave the profile unchanged. The older case named `auto` tests an empty APN, which preserves the modem profile without querying the provider.
+Use `python tests/qemu/run.py detect-yousee detect-telenor label-flexii detect-3 detect-oister unknown-sim no-provider-name foreign-network` for APN selection. Both 3 and OiSTER use the same synthetic serving network here. The test verifies the actual PDP command sent before dialing. Unknown names, a rejected provider query and foreign networks must leave the profile unchanged. The older case named `auto` tests an empty APN, which preserves the modem profile without querying the provider.

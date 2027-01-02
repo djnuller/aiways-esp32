@@ -8,9 +8,9 @@ Turn a **Waveshare ESP32-S3-A7670E-4G with 16 MB of flash** into a portable Wi-F
 
 **Beta.** This project has been built and tested in software. USB flashing, modem behaviour and internet sharing still need testing on a physical board. This independent firmware has no Waveshare admin page or RGB status indicator. It does not support SIM7670G.
 
-## Version 1.0.2
+## Version 1.0.3
 
-**Upgrading from 1.0.0 or 1.0.1** requires **Full install**. Have the SSID, password and APN ready or load your saved config.txt. **100% · Transfer verified** means the USB writes passed verification. Follow the switch instructions and join your Wi-Fi, even if your phone warns about missing internet.
+**Upgrading from an earlier version** requires **Full install**. Have the SSID, password and APN ready or load your saved config.txt. **100% · Transfer verified** means the USB writes passed verification. Follow the switch instructions and join your Wi-Fi, even if your phone warns about missing internet.
 
 ### Local status and APN
 
@@ -25,20 +25,34 @@ All connected clients can read the network code, recognized provider and APN ove
 
 New installations default to `@auto`. After home registration, the board checks the LTE network code with `AT+CPSI?`. On Danish LTE networks (238) it matches the SIM provider name from `AT+CSPN?` against the [local list](main/carrier.c). There is no web lookup. This feature never requests the IMSI or ICCID. See [SIMCom's manual, sections 4.2.9 and 6.2.9](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=167).
 
-A match sets the modem APN. SIM labels and plans vary. **No match** leaves the modem on its existing profile, which may be from an earlier SIM. Enter your APN manually if mobile data fails. A manual APN takes priority and persists across SIM swaps. Select **Automatic · Danish SIM** to enable detection again. Power off before changing the SIM.
+The board has **17 automatic APN profiles**. It compares full names, ignoring letter case and spaces at either end. A SIM that reports the host network name can still select the wrong profile.
 
-Some links below are mobile setup guides. The OiSTER suggestion is for routers. Confirm the APN for your subscription with the provider.
+- **No APN on file** means the board can display the provider name but has no confirmed internet APN. This applies to eesy, Nettalk, HALLO, Duka/dukaTALE and Flexii.
+- **No match** means the SIM name or Danish LTE network code is missing or unrecognized. In both cases the board tries the existing modem profile without writing a new one. It might still be set for a previous SIM.
+
+If internet works, keep the current settings. Otherwise stay on Wi-Fi and enter the provider's APN on the local page. A manual APN takes priority and persists across SIM swaps. Select **Automatic · Danish SIM** to enable detection again. Power off before changing the SIM.
+
+YouSee, Telenor and UnoTel use third-party references. Some links below are mobile setup guides. The OiSTER suggestion is for routers. Confirm the APN for your subscription with the provider.
 
 | SIM | Internet APN |
 |---|---|
 | [3](https://www.3.dk/business/hjalp/vejledninger/apple/iphone-13-pro-ios-18/netvaerk-og-forbindelser/opsaet-telefonen-til-internet/) | `data.tre.dk` |
+| [Altibox](https://www.altibox.dk/kundeservice/telefoni/mobil) | `internet` |
 | [Call me](https://www.callme.dk/kundeservice/din-mobiltablet/mms-problemer/) | `websp` |
 | [CBB](https://www.cbb.dk/hjaelp/mobiltelefon/opsatning-og-funktioner/opsaet-mms-og-internet/apn-indstillinger-til-android) | `internet` |
+| [GreenSpeak](https://greenspeak.dk/faq/apn-indstillinger-for-internet-og-mms/) | `internet` |
 | [Greentel](https://www.greentel.dk/hjaelp-og-spoergsmaal/internet-opsaetning/opsaetningsguide-til-ios/) | `websp` |
+| [Lebara](https://www.lebara.dk/da/help.html) | `internet` |
 | [Lyca Mobile](https://www.lycamobile.dk/da/how-to/what-are-lycamobile-denmark-apn-settings/) | `data.lycamobile.dk` |
 | [Norlys](https://norlys.dk/kundeservice/mobil/mms-problemer/) | `www.internet.mtelia.dk` |
 | [OiSTER router](https://www.oister.dk/hjalp/internet-support/opsatning-af-router/) | `bredband.oister.dk` |
+| [Relatel](https://www.relatel.dk/supportblog/opsaetning-mms-internet) | `internet` |
 | [TDC](https://tdc.dk/da/kundeservice/mobil/opsaetning-af-mms-og-internet-apn) | `internet` |
+| [Telenor](https://chromium.googlesource.com/chromiumos/platform/shill/+/master/mobile_operator_db/serviceproviders.prototxt#3893) | `internet` |
+| [Telmore](https://www.telmore.dk/hjaelp/tekniske-problemer/mms-fejler) | `internet` |
+| [UnoTel](https://chromium.googlesource.com/chromiumos/platform/shill/+/master/mobile_operator_db/serviceproviders.prototxt#3857) | `internet` |
+| [Waoo Mobil](https://mobil.waoo.dk/hjaelp-og-spoergsmaal/internet-opsaetning/opsaetningsguide-til-android/) | `websp` |
+| [YouSee](https://www.mxwiki.com/dk/apn-yousee-dk) | `internet` |
 
 [Simulator and instructions](tests/qemu/) · [Test report and logs](tests/qemu/results/)
 
