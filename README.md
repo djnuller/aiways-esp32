@@ -4,15 +4,41 @@
 
 [Open the installer](https://aiways-esp32.jesperdsj.dk) · [Download the offline kit](https://github.com/djnuller/aiways-esp32/releases/latest) · [Firmware source](main/) · [Website source](installer/) · [Hosting](compose.yaml)
 
-Turn a **Waveshare ESP32-S3-A7670E-4G with 16 MB of flash** into a portable Wi-Fi hotspot. The ESP32 connects to the A7670E modem over USB using PPP. It shares the mobile IPv4 connection with up to four devices over 2.4 GHz WPA2 Wi-Fi using DHCP and NAPT. The network appears once the modem receives an IP address.
+Turn a **Waveshare ESP32-S3-A7670E-4G with 16 MB of flash** into a portable Wi-Fi hotspot. The ESP32 connects to the A7670E modem over USB using PPP. It shares the mobile IPv4 connection with up to four devices over 2.4 GHz WPA2 Wi-Fi using DHCP and NAPT. The network name is visible before the modem connects, even without a SIM.
 
 **Beta.** This project has been built and tested in software. USB flashing, modem behaviour and internet sharing still need testing on a physical board. This independent firmware has no Waveshare admin page or RGB status indicator. It does not support SIM7670G.
 
-## Version 1.0.1
+## Version 1.0.2
 
-If the USB modem disconnects while the hotspot is running, the ESP32 schedules a restart after five seconds. This restores service in the simulated fast reconnect case. Wi-Fi clients briefly lose connectivity.
+**Upgrading from 1.0.0 or 1.0.1** requires **Full install**. Have the SSID, password and APN ready or load your saved config.txt. **100% · Transfer verified** means the USB writes passed verification. Follow the switch instructions and join your Wi-Fi, even if your phone warns about missing internet.
 
-**Upgrading from 1.0.0** requires **Full install**. Have your SSID, password and APN ready or load your saved config.txt before installing. Settings only requires a matching firmware version.
+### Local status and APN
+
+1. Visit [http://192.168.4.1/](http://192.168.4.1/) while connected to the board. The page checks the modem, SIM, signal at setup, registration and mobile link every three seconds. **4G sharing ready** means PPP is up and IPv4 forwarding is enabled. Check internet access by opening a website with phone data turned off.
+2. Keep `@auto`, enter your SIM's **internet APN** or insert a suggestion below the field. Check the actual plan, especially for routers and private APNs. The host network alone cannot identify the correct profile. MMS, proxy, MCC and MNC fields are unused.
+3. On the running board, hold **BOOT** while clicking **Save APN & restart**. Release it when the page confirms the save. Do not press RESET during this step. Wi-Fi drops briefly. Rejoin it and check the new status.
+4. To remove an override, clear the field and save again. The board restores the USB APN. A blank USB APN leaves the modem's stored profile untouched. An override survives power cycles and USB settings changes with the same APN. A different USB APN or Full install clears it.
+
+All connected clients can read the network code, recognized provider and APN over local HTTP. The page never returns the Wi-Fi password. Only the board receives requests from this page. The APN can also appear in the USB serial log. Keep logs private.
+
+### Danish APN suggestions
+
+New installations default to `@auto`. After home registration, the board checks the LTE network code with `AT+CPSI?`. On Danish LTE networks (238) it matches the SIM provider name from `AT+CSPN?` against the [local list](main/carrier.c). There is no web lookup. This feature never requests the IMSI or ICCID. See [SIMCom's manual, sections 4.2.9 and 6.2.9](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=167).
+
+A match sets the modem APN. SIM labels and plans vary. **No match** leaves the modem on its existing profile, which may be from an earlier SIM. Enter your APN manually if mobile data fails. A manual APN takes priority and persists across SIM swaps. Select **Automatic · Danish SIM** to enable detection again. Power off before changing the SIM.
+
+Some links below are mobile setup guides. The OiSTER suggestion is for routers. Confirm the APN for your subscription with the provider.
+
+| SIM | Internet APN |
+|---|---|
+| [3](https://www.3.dk/business/hjalp/vejledninger/apple/iphone-13-pro-ios-18/netvaerk-og-forbindelser/opsaet-telefonen-til-internet/) | `data.tre.dk` |
+| [Call me](https://www.callme.dk/kundeservice/din-mobiltablet/mms-problemer/) | `websp` |
+| [CBB](https://www.cbb.dk/hjaelp/mobiltelefon/opsatning-og-funktioner/opsaet-mms-og-internet/apn-indstillinger-til-android) | `internet` |
+| [Greentel](https://www.greentel.dk/hjaelp-og-spoergsmaal/internet-opsaetning/opsaetningsguide-til-ios/) | `websp` |
+| [Lyca Mobile](https://www.lycamobile.dk/da/how-to/what-are-lycamobile-denmark-apn-settings/) | `data.lycamobile.dk` |
+| [Norlys](https://norlys.dk/kundeservice/mobil/mms-problemer/) | `www.internet.mtelia.dk` |
+| [OiSTER router](https://www.oister.dk/hjalp/internet-support/opsatning-af-router/) | `bredband.oister.dk` |
+| [TDC](https://tdc.dk/da/kundeservice/mobil/opsaetning-af-mms-og-internet-apn) | `internet` |
 
 [Simulator and instructions](tests/qemu/) · [Test report and logs](tests/qemu/results/)
 
@@ -20,7 +46,7 @@ If the USB modem disconnects while the hotspot is running, the ESP32 schedules a
 
 1. Back up the current firmware and any settings you need. **Full install** overwrites the ESP32 program, partition table and settings.
 2. Power down the board, including any battery. Connect the LTE antenna and insert an active data SIM with the PIN lock disabled. Set the physical switches to the **USB installation** column below. Connect the computer using a USB-C data cable.
-3. Open the installer in desktop Chrome or Edge. Choose your network name and a unique password. Leave the APN blank to keep the current modem setting, or enter your carrier’s APN. An earlier APN may remain in modem memory.
+3. Open the installer in desktop Chrome or Edge. Choose your network name and a unique password. Use `@auto` for Danish SIMs, leave the APN blank to keep the current modem setting, or enter your carrier’s APN. An earlier APN may remain in modem memory.
 4. Choose **Full install → Install via USB** and select the ESP32 UART port. The installer checks the chip and flash size. Check the modem label yourself. Leave the cable connected until the transfer is verified.
 5. Turn off all power. Set the switches to **Hotspot use** and power the board back on. Connect to the new Wi-Fi network. To test it, turn off mobile data on your phone and open a website.
 
@@ -46,12 +72,12 @@ Extract the ZIP file and open `Install.html` in desktop Chrome or Edge. The inst
 ```ini
 ssid=Aiways-4G
 password=
-apn=
+apn=@auto
 channel=6
 clients=4
 ```
 
-Set a password before installation. The SSID must be 1–32 bytes. Use 8–63 printable ASCII characters for the password. Neither field accepts leading or trailing spaces. APN accepts up to 100 letters A–Z, digits, dots and hyphens. Choose channel 1, 6 or 11 and 1–4 clients. Invalid or missing settings keep Wi-Fi off.
+Set a password before installation. The SSID must be 1–32 bytes. Use 8–63 printable ASCII characters for the password. Neither field accepts leading or trailing spaces. A manual APN accepts up to 100 letters A–Z, digits, dots and hyphens. Choose channel 1, 6 or 11 and 1–4 clients. Invalid or missing settings advertise a locked **Aiways-Setup-USB** with a random password. Use USB to repair the settings. This fallback has no local page or mobile connection.
 
 For manual installation with esptool 5, verify the board model and replace PORT with the serial port. Run this from the extracted folder after filling in config.txt.
 
@@ -64,8 +90,9 @@ The bootloader, partition table and app are combined in firmware.bin. At startup
 ### Troubleshooting
 
 - **No serial port?** Check HUB ON, the USB data cable, the USB-to-UART driver and other open serial programs. Hold BOOT, press and release RESET, then release BOOT.
-- **No Wi-Fi?** Check the SIM in a phone, signal, APN, antenna and the switches. The modem driver expects USB VID/PID 1e0e:9011 on interface 5 and home network registration. Roaming and APNs requiring separate login credentials are unsupported.
-- **Lost connection?** The ESP32 restarts on a lost PPP connection or after three minutes without a mobile IP address. For diagnostic output, enable HUB, connect UART at 115200 baud and restart. [Waveshare’s original firmware](https://docs.waveshare.com/ESP32-S3-A7670E-4G/Firmware) is available separately.
+- **No Wi-Fi?** Check power, version, 2.4 GHz reception and the serial log. Look for Aiways-Setup-USB.
+- **Wi-Fi without internet?** Visit the local status page. Check the SIM in a phone, signal, APN, antenna and the switches. The modem driver expects USB VID/PID 1e0e:9011 on interface 5 and home network registration. Roaming and APNs requiring separate login credentials are unsupported.
+- **Lost connection?** Wi-Fi stays up while waiting for the modem and during modem recovery. If retries stop, fix the reported issue and power cycle. For diagnostic output, enable HUB, connect UART at 115200 baud and restart. [Waveshare’s original firmware](https://docs.waveshare.com/ESP32-S3-A7670E-4G/Firmware) is available separately.
 
 ## Privacy
 
@@ -73,7 +100,7 @@ The installer is one HTML file. It uses no accounts, analytics, cookies, externa
 
 The server processes your IP address to deliver the page. Nginx access logs and container logging are disabled. The site's HTTP and HTTPS routers disable Traefik access logs, metrics and tracing. External services such as DNS and links you choose to open on GitHub are outside the project's control. Your browser may keep history or offer to save passwords. Both the local config.txt and the board’s configuration partition contain the password in plain text. Share the blank template only.
 
-The firmware has no analytics, update server or automatic speed test. Internet usage counts against your mobile plan. DHCP provides the carrier’s DNS server, with 1.1.1.1 as a fallback if no address is provided.
+The firmware has no analytics, update server or automatic speed test. Internet usage counts against your mobile plan. DHCP offers 1.1.1.1 before mobile service is available or if the carrier supplies no DNS. Rejoin Wi-Fi after connection to receive the carrier DNS if available.
 
 ## Build and test
 

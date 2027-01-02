@@ -107,11 +107,42 @@ test("The blank template can be loaded but never installed", () => {
 test("Settings only refuses a previous version even with a matching partition table", async () => {
   const loader = fake();
   const previous = fw.slice();
-  previous.set(new TextEncoder().encode("1.0.0"), 0x10030);
+  previous.set(new TextEncoder().encode("1.0.1"), 0x10030);
   loader.readFlash = async (address, length) => previous.slice(address, address + length);
   await assert.rejects(
     flash(loader, fw, raw, true, () => {}),
     /Full install/,
   );
   assert.equal(loader.writes, undefined);
+});
+
+test("Both pages offer the same editable internet APNs", () => {
+  function options(file) {
+    const html = readFileSync(file, "utf8");
+    const list = html.split('id="carrier"')[1].split("</select>")[0];
+    return [...list.matchAll(/<option value="([^"]+)">([^<]+)<\/option>/g)].map(([, apn, label]) => {
+      validate({ ...settings, apn });
+      return [apn, label];
+    });
+  }
+  const carriers = options("installer/index.html");
+  assert.equal(carriers.length, 9);
+  assert.deepEqual(options("main/status.html"), carriers);
+});
+
+test("Progress stays below 100 until flash verification and reset finish", async () => {
+  const loader = fake();
+  const updates = [];
+  loader.writeFlash = async ({ reportProgress }) => {
+    reportProgress(0, 1, 2);
+    reportProgress(0, 2, 2);
+    reportProgress(1, 1, 1);
+    throw Error("Verification failed");
+  };
+  await assert.rejects(flash(loader, fw, raw, false, (...args) => updates.push(args)), /Verification/);
+  assert.deepEqual(updates, [
+    [25, "Writing firmware"],
+    [50, "Verifying firmware"],
+    [99, "Verifying settings"],
+  ]);
 });

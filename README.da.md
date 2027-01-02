@@ -4,15 +4,41 @@
 
 [Åbn USB-installationen](https://aiways-esp32.jesperdsj.dk) · [Hent offlinepakken](https://github.com/djnuller/aiways-esp32/releases/latest) · [Firmwarekode](main/) · [Hjemmeside](installer/) · [Drift](compose.yaml)
 
-Et 2,4 GHz WPA2-hotspot til **Waveshare ESP32-S3-A7670E-4G med 16 MB flash**. USB forbinder A7670E til ESP32-S3 via PPP. Boardet deler IPv4 med DHCP og NAPT til 1–4 enheder. Det starter først Wi-Fi, når det har fået en mobil IP-adresse.
+Et 2,4 GHz WPA2-hotspot til **Waveshare ESP32-S3-A7670E-4G med 16 MB flash**. USB forbinder A7670E til ESP32-S3 via PPP. Boardet deler IPv4 med DHCP og NAPT til 1–4 enheder. Wi-Fi-navnet er synligt før mobilforbindelsen er klar, også uden SIM-kort.
 
 **Beta.** Koden er bygget, og filformatet og installationslogikken er testet i software. Der mangler en fysisk test af USB-overførsel, modem og internetdeling. Dette er selvstændig firmware uden Waveshares adminside og RGB-status. Den er ikke til SIM7670G.
 
-## Version 1.0.1
+## Version 1.0.2
 
-Hvis USB-modemmet forsvinder under drift, genstarter ESP32 efter fem sekunder. Det fik forbindelsen tilbage i testen med hurtig gentilslutning. Wi-Fi afbrydes kortvarigt for alle enheder.
+**Opgradering fra 1.0.0 eller 1.0.1** kræver **Full install**. Hav SSID, kodeord og APN klar, eller indlæs en gemt config.txt. **100 % · Transfer verified** bekræfter, at overførslen via USB er kontrolleret. Følg vejledningen til kontakterne og tilslut telefonen til dit Wi-Fi, også hvis den melder, at der mangler internet.
 
-**Opgradering fra 1.0.0** kræver **Full install**. Hav SSID, kodeord og APN klar, eller indlæs en gemt config.txt før installationen. Settings only kræver samme firmwareversion.
+### Lokal status og APN
+
+1. Åbn [http://192.168.4.1/](http://192.168.4.1/) på boardets Wi-Fi. Siden opdateres hvert tredje sekund. Du kan se modem, SIM-kort, signal ved opstart, registrering og mobildata. **4G sharing ready** betyder, at PPP er forbundet, og at IPv4-deling er slået til. Test internet ved at slå mobildata fra på telefonen og åbne en hjemmeside.
+2. Brug `@auto`, skriv dit SIM-korts **internet-APN**, eller vælg et forslag under feltet. Tjek abonnementet, især til routere og private APN'er. Man kan ikke udlede APN alene af mobilnettet. Du skal hverken angive MMS, proxy, MCC eller MNC.
+3. Hold **BOOT** nede på det tændte board, mens du vælger **Save APN & restart**. Slip knappen, når siden bekræfter, at ændringen er gemt. Undlad at trykke RESET. Wi-Fi afbrydes kortvarigt. Tilslut igen og se status.
+4. Ryd feltet og gem for at vende tilbage til USB-indstillingen. Et tomt USB-felt lader modemets gemte profil være i fred. Ændringen bevares efter genstart og ved USB-opdatering med samme APN. En anden APN via USB eller Full install fjerner ændringen.
+
+Alle på hotspottet kan se netkode, eventuelt genkendt udbydernavn og APN via lokal HTTP. Siden viser aldrig Wi-Fi-kodeordet og kommunikerer kun med boardet. APN kan optræde i den lokale USB-log. Hold loggen privat.
+
+### Danske APN-forslag
+
+Nye installationer bruger `@auto`. Efter registrering på hjemmenetværket læser boardet netkoden med `AT+CPSI?`. På danske LTE-net (238) sammenligner det SIM-kortets udbydernavn fra `AT+CSPN?` med [den lokale liste](main/carrier.c). Der er intet webopslag. Funktionen læser hverken IMSI eller ICCID. Se [SIMComs manual, afsnit 4.2.9 og 6.2.9](https://files.waveshare.com/wiki/A7670E-Cat-1-GNSS-HAT/A76XX_Series_AT_Command_Manual_V1.09.pdf#page=167).
+
+Et genkendt navn får boardet til at indstille modemets APN. SIM-navne og abonnementer varierer. Viser siden **No match**, fortsætter modemmet med sin eksisterende profil, som kan stamme fra et tidligere kort. Vælg i så fald selv APN, hvis data ikke virker. En manuel APN har forrang og bevares ved SIM-skift. Vælg **Automatic · Danish SIM** for at vende tilbage til automatisk valg. Sluk helt før skift af SIM.
+
+Flere kilder gælder telefoner. OiSTER-forslaget er til routere. Brug altid udbyderens vejledning til netop dit abonnement.
+
+| SIM | Internet APN |
+|---|---|
+| [3](https://www.3.dk/business/hjalp/vejledninger/apple/iphone-13-pro-ios-18/netvaerk-og-forbindelser/opsaet-telefonen-til-internet/) | `data.tre.dk` |
+| [Call me](https://www.callme.dk/kundeservice/din-mobiltablet/mms-problemer/) | `websp` |
+| [CBB](https://www.cbb.dk/hjaelp/mobiltelefon/opsatning-og-funktioner/opsaet-mms-og-internet/apn-indstillinger-til-android) | `internet` |
+| [Greentel](https://www.greentel.dk/hjaelp-og-spoergsmaal/internet-opsaetning/opsaetningsguide-til-ios/) | `websp` |
+| [Lyca Mobile](https://www.lycamobile.dk/da/how-to/what-are-lycamobile-denmark-apn-settings/) | `data.lycamobile.dk` |
+| [Norlys](https://norlys.dk/kundeservice/mobil/mms-problemer/) | `www.internet.mtelia.dk` |
+| [OiSTER router](https://www.oister.dk/hjalp/internet-support/opsatning-af-router/) | `bredband.oister.dk` |
+| [TDC](https://tdc.dk/da/kundeservice/mobil/opsaetning-af-mms-og-internet-apn) | `internet` |
 
 [Simulator og vejledning](tests/qemu/) · [Testresultater og logfiler](tests/qemu/results/)
 
@@ -20,7 +46,7 @@ Hvis USB-modemmet forsvinder under drift, genstarter ESP32 efter fem sekunder. D
 
 1. Tag sikkerhedskopi af det eksisterende program og data, hvis de skal bevares. Full install overskriver ESP32-program, partitionstabel og indstillinger.
 2. Sluk boardet. Montér LTE-antennen og et aktivt SIM-kort med mobildata og uden PIN-lås. Sæt **CAM OFF, HUB ON, 4G ON, USB OFF**. Tilslut et USB-C-datakabel til en computer.
-3. Åbn installationssiden i Chrome eller Edge. Vælg et unikt Wi-Fi-kodeord. Lad APN være tomt for at beholde modemets indstilling, eller indtast udbyderens APN. Et tidligere sat APN kan ligge i modemets hukommelse.
+3. Åbn installationssiden i Chrome eller Edge. Vælg et unikt Wi-Fi-kodeord. Brug `@auto` til danske SIM-kort, lad APN være tomt for at beholde modemets indstilling, eller indtast udbyderens APN. Et tidligere sat APN kan ligge i modemets hukommelse.
 4. Vælg **Full install → Install via USB**. Vælg UART-porten til ESP32. Chip og flashstørrelse kontrolleres, men browseren kan ikke identificere modemtypen. Hold kablet tilsluttet, indtil overførslen er bekræftet.
 5. Afbryd strømmen helt, også et eventuelt batteri. Sæt **HUB på OFF**, så kun kontakt 3 er oppe, og tænd igen. Prøv at åbne en hjemmeside på telefonen med mobildata slået fra, når den har forbindelse til dit nye Wi-Fi.
 
@@ -48,12 +74,12 @@ Pak ZIP-filen ud. Åbn `Install.html` i Chrome eller Edge. Firmware og JavaScrip
 ```ini
 ssid=Aiways-4G
 password=
-apn=
+apn=@auto
 channel=6
 clients=4
 ```
 
-Udfyld password før brug. SSID må fylde 1–32 byte og kodeordet skal være 8–63 ASCII-tegn. Brug ingen mellemrum først eller sidst. APN kan indeholde bogstaverne A–Z og a–z, tal, bindestreg og punktum. Kanal kan være 1, 6 eller 11. Vælg 1–4 enheder. Ugyldig eller manglende konfiguration holder Wi-Fi slukket.
+Udfyld password før brug. SSID må fylde 1–32 byte og kodeordet skal være 8–63 ASCII-tegn. Brug ingen mellemrum først eller sidst. En manuel APN på højst 100 tegn kan indeholde bogstaverne A–Z og a–z, tal, bindestreg og punktum. Kanal kan være 1, 6 eller 11. Vælg 1–4 enheder. Ved fejl eller manglende konfiguration vises det låste **Aiways-Setup-USB** med et tilfældigt kodeord. Ret indstillingerne via USB. Dette net har hverken statusside eller mobildata.
 
 Manuel installation med esptool 5 efter kontrol af model og port, fra den udpakkede mappe med udfyldt config.txt:
 
@@ -66,8 +92,9 @@ ESP32 læser filens rå bytes ved opstart. Ændringer på computeren kræver ny 
 ### Fejlfinding
 
 - Ingen port? Kontrollér datakabel, USB-UART-driver, HUB-kontakt og eventuelle åbne serielle terminaler. Hold BOOT nede, tryk og slip RESET og slip så BOOT.
-- Intet Wi-Fi? Kontrollér SIM-kortet på en telefon, dækning, APN og kontakter. USB-modemmet skal bruge VID/PID 1e0e:9011 og interface 5. Driveren forventer registrering på hjemmenetværket. Roaming og særskilt login til APN understøttes ikke.
-- Seriel log er på 115200 baud. Efter tre minutter uden mobil IP forsøger ESP32 igen. Ved tab af PPP-forbindelsen genstarter boardet. Læs [Waveshares hardwarevejledning](https://docs.waveshare.com/ESP32-S3-A7670E-4G/FAQ) og [vejledning til deres oprindelige firmware](https://docs.waveshare.com/ESP32-S3-A7670E-4G/Firmware).
+- Intet Wi-Fi? Tjek strøm, version, 2,4 GHz og den serielle log. Se efter Aiways-Setup-USB.
+- Wi-Fi uden internet? Åbn statussiden. Kontrollér SIM-kortet på en telefon, dækning, APN og kontakter. USB-modemmet skal bruge VID/PID 1e0e:9011 og interface 5. Driveren forventer registrering på hjemmenetværket. Roaming og særskilt login til APN understøttes ikke.
+- Seriel log er på 115200 baud. Wi-Fi forbliver tændt, mens boardet venter på eller genopretter modemforbindelsen. Hvis forsøgene stopper, så ret den viste fejl og sluk og tænd igen. Læs [Waveshares hardwarevejledning](https://docs.waveshare.com/ESP32-S3-A7670E-4G/FAQ) og [vejledning til deres oprindelige firmware](https://docs.waveshare.com/ESP32-S3-A7670E-4G/Firmware).
 
 ## Privatliv
 
@@ -75,7 +102,7 @@ Installationssiden består af én HTML-fil. Der er ingen konti, analyseværktøj
 
 Serveren behandler din IP-adresse for at levere siden. Nginx-adgangslog, containerlog og Traefiks adgangslog, metrics og tracing er deaktiveret for sidens ruter. DNS-udbydere og besøg på eksterne links som GitHub ligger uden for projektets kontrol. Din browser kan have egne funktioner til historik og kodeord. Felterne og flashområdet er ikke en krypteret adgangskodeboks. Både en gemt config.txt og konfigurationsområdet indeholder kodeordet i klartekst. Send kun den tomme skabelon videre.
 
-Firmwaren har ingen telemetri, opdateringsserver eller indbygget hastighedstest. Hotspottets internettrafik går via dit mobilabonnement. DHCP udleverer mobilnetværkets DNS eller 1.1.1.1, hvis der ikke fås en DNS-adresse.
+Firmwaren har ingen telemetri, opdateringsserver eller indbygget hastighedstest. Hotspottets internettrafik går via dit mobilabonnement. DHCP udleverer 1.1.1.1, indtil operatøren leverer en DNS-adresse. Tilslut Wi-Fi igen efter opkobling for at få operatørens DNS, hvis den findes.
 
 ## Byg og test
 

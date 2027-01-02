@@ -56,6 +56,9 @@ typedef enum {
  */
 esp_err_t esp_modem_dte_new(const esp_modem_dte_config_t *config, iot_eth_driver_t **ret_handle);
 
+/** Reset the PPP session before resynchronizing an attached modem. */
+void esp_modem_dte_reset_session(iot_eth_driver_t *driver);
+
 /**
  * @brief Synchronize with the modem using a basic AT probe
  *

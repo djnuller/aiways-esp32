@@ -43,8 +43,11 @@ export async function flash(loader, image, config, settingsOnly, progress) {
     flashSize: "keep",
     flashMode: "keep",
     flashFreq: "keep",
-    reportProgress: (file, n, total) =>
-      progress(Math.min(99, Math.round((100 * (file + n / total)) / fileArray.length))),
+    reportProgress: (file, n, total) => {
+      const part = fileArray[file].address === SETTINGS ? "settings" : "firmware";
+      const percent = Math.round((100 * (file + n / total)) / fileArray.length);
+      progress(Math.min(99, percent), (n >= total ? "Verifying " : "Writing ") + part);
+    },
   });
   await loader.after("hard_reset");
 }

@@ -297,6 +297,14 @@ err:
     return ret;
 }
 
+// Aiways: after peer termination, accept AT responses again without a USB reset.
+void esp_modem_dte_reset_session(iot_eth_driver_t *driver)
+{
+    esp_modem_dte_t *dte = __containerof(driver, esp_modem_dte_t, eth_driver);
+    dte->ppp_connected = false;
+    dte->port_mode = ESP_MODEM_UNKOWN_MODE;
+}
+
 esp_err_t esp_modem_dte_sync(iot_eth_driver_t *dte_drv)
 {
     ESP_RETURN_ON_FALSE(dte_drv != NULL, ESP_ERR_INVALID_ARG, TAG, "Invalid dte handle");

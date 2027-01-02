@@ -66,10 +66,20 @@ typedef struct {
     bool auto_connect;
     EventGroupHandle_t evt_hdl;
     iot_eth_netif_glue_handle_t glue;
+    const char *(*select_apn)(at_handle_t modem);
+    void (*progress)(const char *step, int signal);
     usbh_modem_pdp_config_t pdp;
 } modem_board_t;
 
 static modem_board_t *g_modem_board;
+
+// Aiways: report the current check without exposing modem responses or identifiers.
+static void report_step(const char *step, int signal)
+{
+    if (g_modem_board->progress) {
+        g_modem_board->progress(step, signal);
+    }
+}
 
 static const char *MODEM_STAGE_STR(int code)
 {
@@ -101,6 +111,15 @@ static void modem_board_clear_pdp_context_config(void)
 static esp_err_t modem_board_configure_pdp_context(at_handle_t at_parser)
 {
     ESP_RETURN_ON_FALSE(at_parser != NULL, ESP_ERR_INVALID_ARG, TAG, "Invalid AT parser");
+    // A detected profile is session-local. Leave the modem unchanged on an unknown SIM.
+    if (g_modem_board->select_apn) {
+        const char *apn = g_modem_board->select_apn(at_parser);
+        if (!apn) {
+            return ESP_OK;
+        }
+        esp_modem_at_pdp_t profile = {.cid = 1, .type = "IP", .apn = apn};
+        return at_cmd_set_pdp_context(at_parser, &profile);
+    }
     if (!g_modem_board->pdp.enable) {
         ESP_LOGI(TAG, "Skip PDP context setup");
         return ESP_OK;
@@ -159,6 +178,7 @@ static void _usb_dte_conn_callback(iot_eth_driver_t *dte_drv, void *arg)
 
 static void _usb_dte_disconn_callback(iot_eth_driver_t *dte_drv, void *arg)
 {
+    report_step("usb", -1);
     ESP_LOGI(TAG, "DTE disconnected");
     if (g_modem_board->modem_stage == STAGE_RUNNING) {
         g_modem_board->modem_stage = STAGE_STOP_PPP;
@@ -167,6 +187,18 @@ static void _usb_dte_disconn_callback(iot_eth_driver_t *dte_drv, void *arg)
     }
     xEventGroupSetBits(g_modem_board->evt_hdl, MODEM_NEW_STAGE_BIT);
     modem_at_stop(esp_modem_dte_get_atparser(dte_drv));
+}
+
+// A peer termination has already closed PPP. Resync the attached modem once.
+void usbh_modem_peer_closed(void)
+{
+    if (g_modem_board && g_modem_board->modem_stage == STAGE_RUNNING &&
+        esp_modem_dte_is_connected(g_modem_board->dte_drv)) {
+        iot_eth_stop(g_modem_board->eth_handle);
+        esp_modem_dte_reset_session(g_modem_board->dte_drv);
+        g_modem_board->modem_stage = STAGE_SYNC;
+        xEventGroupSetBits(g_modem_board->evt_hdl, MODEM_NEW_STAGE_BIT);
+    }
 }
 
 static void _modem_daemon_task(void *param)
@@ -201,6 +233,7 @@ static void _modem_daemon_task(void *param)
             vTaskDelay(pdMS_TO_TICKS(100));
             break;
         case STAGE_SYNC:
+            report_step("sync", -1);
             ret = modem_sync_state(dte_drv);
             ESP_GOTO_ON_ERROR(ret, _ppp_abort, TAG, "Modem sync failed!");
             if (g_modem_board->auto_connect) {
@@ -238,12 +271,14 @@ static void _modem_daemon_task(void *param)
         }
         case STAGE_START_PPP: {
             at_handle_t at_parser = esp_modem_dte_get_atparser(g_modem_board->dte_drv);
+            report_step("sim", -1);
             ESP_LOGI(TAG, "Check SIM card state...");
             // Aiways: use unknown states if retries end without a valid AT reply.
             esp_modem_pin_state_t pin_state = PIN_UNKNOWN;
             DTE_RETRY_OPERATION(at_cmd_read_pin(at_parser, &pin_state) == ESP_OK && pin_state == PIN_READY, !esp_modem_dte_is_connected(dte_drv));
             ESP_GOTO_ON_FALSE(pin_state == PIN_READY, 0, _ppp_abort, TAG, "SIM card not ready!");
 
+            report_step("signal", -1);
             ESP_LOGI(TAG, "Check signal quality...");
             esp_modem_at_csq_t result = {.rssi = 99, .ber = 99};
             DTE_RETRY_OPERATION(at_cmd_get_signal_quality(at_parser, &result) == ESP_OK && result.rssi > CONFIG_MODEM_RSSI_THRESHOLD && result.rssi < 99 && result.ber <= 99,
@@ -255,15 +290,18 @@ static void _modem_daemon_task(void *param)
             at_cmd_get_pdp_context(at_parser, str, sizeof(str));
             ESP_LOGI(TAG, "PDP context: \"%s\"", str);
 
+            report_step("network", result.rssi);
             ESP_LOGI(TAG, "Check network registration...");
             esp_modem_at_cereg_t _cereg = {0};
             DTE_RETRY_OPERATION(at_cmd_get_network_reg_status(at_parser, &_cereg) == ESP_OK && _cereg.stat == 1, !esp_modem_dte_is_connected(dte_drv));
             ESP_GOTO_ON_FALSE(_cereg.stat == 1, 0, _ppp_abort, TAG, "Modem network registration not ready!");
 
+            report_step("apn", -1);
             ESP_LOGI(TAG, "Check PDP context...");
             ret = modem_board_configure_pdp_context(at_parser);
             ESP_GOTO_ON_ERROR(ret, _ppp_abort, TAG, "PDP context setup failed");
 
+            report_step("dial", -1);
             ESP_LOGI(TAG, "PPP Dial up...");
             ret = esp_modem_dte_dial_up(dte_drv);
             if (ret == ESP_OK) {
@@ -282,6 +320,7 @@ _ppp_abort:
             break;
 
         case STAGE_ERROR:
+            report_step("failed", -1);
             ESP_LOGE(TAG, "Modem in error state");
             break;
         default:
@@ -318,6 +357,8 @@ esp_err_t usbh_modem_install(const usbh_modem_config_t *config)
     ESP_LOGI(TAG, "iot_usbh_modem, version: %d.%d.%d", IOT_USBH_MODEM_VER_MAJOR, IOT_USBH_MODEM_VER_MINOR, IOT_USBH_MODEM_VER_PATCH);
     g_modem_board = calloc(1, sizeof(modem_board_t));
     ESP_RETURN_ON_FALSE(g_modem_board != NULL, ESP_ERR_NO_MEM, TAG, "Failed to allocate modem board");
+    g_modem_board->select_apn = config->select_apn;
+    g_modem_board->progress = config->progress;
     if (config->pdp.enable) {
         g_modem_board->pdp = config->pdp;
         g_modem_board->pdp.type = strdup(config->pdp.type);

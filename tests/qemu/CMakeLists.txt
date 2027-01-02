@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-set(PROJECT_VER "1.0.1-sim")
+set(PROJECT_VER "1.0.2-sim")
 # Keep local checkout paths out of assertions in the shared application and drivers.
 get_filename_component(REPO_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
 add_compile_options("-ffile-prefix-map=${REPO_ROOT}=.")

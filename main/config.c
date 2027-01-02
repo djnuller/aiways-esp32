@@ -5,6 +5,13 @@ typedef struct {
     bool ssid, password, apn, channel, clients;
 } seen_fields_t;
 
+bool valid_apn(const char *value)
+{
+    const char *allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-";
+    return !strcmp(value, AUTOMATIC_APN) ||
+           (strlen(value) <= 100 && value[strspn(value, allowed)] == 0);
+}
+
 static bool set_field(hotspot_config_t *cfg, seen_fields_t *seen, const char *key,
                       const char *value)
 {
@@ -36,8 +43,7 @@ static bool set_field(hotspot_config_t *cfg, seen_fields_t *seen, const char *ke
         memcpy(cfg->password, value, length + 1);
         seen->password = true;
     } else if (strcmp(key, "apn") == 0) {
-        const char *allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-";
-        if (seen->apn || length >= sizeof(cfg->apn) || strspn(value, allowed) != length) {
+        if (seen->apn || !valid_apn(value)) {
             return false;
         }
         memcpy(cfg->apn, value, length + 1);

@@ -5,6 +5,9 @@
 
 int main(void)
 {
+    assert(valid_apn("@auto"));
+    assert(!valid_apn("@auto.invalid"));
+    assert(!valid_apn("x@auto"));
     hotspot_config_t cfg;
     unsigned char page[CONFIG_LIMIT + 1];
     memset(page, 0xff, sizeof(page));

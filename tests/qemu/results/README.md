@@ -1,36 +1,45 @@
-# Hotspot test report · v1.0.1
+# Aiways ESP32 test report · v1.0.2
 
-30 December 2026 · [Run the tests](../README.md) · [Dansk vejledning](../../../README.da.md)
+2 January 2027 · [Reproduce the tests](../README.md) · [Danish guide](../../../README.da.md) · [v1.0.1 report](1.0.1.md)
 
-**12 checks passed and one hardware boundary was observed.** The two-second USB reconnect now leads to a controlled reboot and restored traffic. It briefly disconnects all clients. Physical validation is still required.
+**24 instrumented cases passed.** The three unmodified release boots are observations. QEMU cannot verify RF visibility, real USB, SIM names, provider acceptance, antennas, power or the DIP switches.
 
-**Dansk** — Ved hurtig gentilslutning af det simulerede USB-modem genstartede ESP32 efter fem sekunder. Efter genstart og ny modemtilslutning kunne tre klienter igen sende og modtage data. Testen bekræfter softwarens reaktion. Fysisk USB, Wi-Fi, SIM-kort, LTE og DIP-kontakter mangler stadig afprøvning.
+**Dansk** — 24 scenarier bestod med simuleret modem og Wi-Fi. Tre opstarter med den udgivne firmware nåede grænsen for QEMUs hardwareunderstøttelse. Det fysiske board, radiodækningen og de faktiske SIM-kort mangler stadig afprøvning.
 
-## Evidence
+## Startup and local control
 
-| Scenario and logs | Result |
+| Evidence | What the test checks |
 |---|---|
-| [Missing config](v1.0.1/release-empty.log) · [Short password](v1.0.1/release-invalid.log) | Both rejected by the release binary with Wi-Fi disabled. |
-| [Valid config](v1.0.1/release-valid.log) | Release reached USB CDC initialization. No hotspot within the five-second observation. QEMU lacks USB and Wi-Fi. |
-| [Manual APN](v1.0.1/ok.log) · [Default APN](v1.0.1/auto.log) | Wrong USB ID rejected. The synthetic A7670E on interface 5 negotiated PPP. The AP received the expected SSID, password, WPA2, channel and client limit. Three DHCP leases, three simultaneous UDP mappings and bidirectional TCP/HTTP passed. |
-| [DNS fallback](v1.0.1/fallback.log) | Clients received 1.1.1.1 when the PPP peer declined DNS options. No public DNS queries were sent. |
-| [PIN](v1.0.1/pin.log) · [Unknown signal](v1.0.1/signal.log) · [Roaming](v1.0.1/roaming.log) | Driver retried the expected command without starting Wi-Fi. These cases stop at the first retry. |
-| [PPP closed](v1.0.1/drop.log) | Reboot, fresh PPP negotiation and packet tests passed. |
-| [USB back after 2 seconds](v1.0.1/usb-fast.log) | Recovery passed. The driver still logged a temporary PPP start error before the scheduled restart. New PPP, DHCP, UDP and HTTP were verified after restart. |
-| [USB absent until restart](v1.0.1/usb-absent.log) | Restart occurred without the modem. Reattachment and traffic passed. |
-| [No modem at startup](v1.0.1/timeout.log) | After the full 180 seconds the device rebooted and waited for the modem again. |
+| [No settings](v1.0.2/release-empty.log) · [Invalid](v1.0.2/release-invalid.log) · [Valid](v1.0.2/release-valid.log) | Unmodified image takes the expected configuration path and reaches the Wi-Fi PHY before modem initialization. |
+| [Locked fallback](v1.0.2/locked.log) | Missing configuration selects Aiways-Setup-USB with WPA2 and skips the modem. |
+| [No modem](v1.0.2/offline.log) | DHCP, status JSON and HTTP page work before modem attachment. A foreign Host is refused. Later attachment leads to PPP and forwarded traffic. |
+| [Three minutes offline](v1.0.2/timeout.log) | Status is still available with the same boot ID after 180 seconds. Late attachment and packet checks pass. |
+| [APN changes](v1.0.2/apn-save.log) | Rejects missing physical confirmation, foreign origin and invalid input. Waits for BOOT release, persists the override, sends the new APN, removes it on blank input and sends the original APN on the next boot. |
 
-### Why the restart matters
+## Automatic APN selection
 
-With [1.0.0](v1.0.0/usb-long.log), the modem reported running while the preceding PPP session was still closing. After shutdown there was no new modem traffic for 60 seconds. A [17-second delay](v1.0.0/usb-slow.log) worked in that run. Timing on a real board can differ. The [historical logs](v1.0.0/) include different test builds and the separate pre-release experiment named usb-candidate.
+The tests use synthetic SIM names and network codes. Each recognized profile must send the expected PDP command, negotiate PPP and show the selected provider and APN on the page. These are examples of SIM responses, not a registry of carrier identifiers.
 
-The [firmware](../../../main/main.c) now also listens for IOT_ETH_EVENT_DISCONNECTED. A local PPP shutdown can skip the lost-IP event in [ESP-IDF](https://github.com/espressif/esp-idf/blob/v5.5.7/components/esp_netif/lwip/esp_netif_lwip_ppp.c#L77-L83). During recovery the simulator reattaches the modem after reboot. Test actual re-enumeration, network access with mobile data disabled on the phone and repeated outages before unattended use.
+| Evidence | Expected selection |
+|---|---|
+| [3](v1.0.2/detect-3.log) · [OiSTER](v1.0.2/detect-oister.log) | Same simulated network, different APNs. 3 selects `data.tre.dk` and OiSTER selects `bredband.oister.dk`. |
+| [Call me](v1.0.2/detect-callme.log) · [Norlys](v1.0.2/detect-norlys.log) | Same network, `websp` and `www.internet.mtelia.dk` respectively. |
+| [CBB](v1.0.2/detect-cbb.log) · [TDC](v1.0.2/detect-tdc.log) | Both select `internet`. |
+| [Greentel](v1.0.2/detect-greentel.log) · [Lyca Mobile](v1.0.2/detect-lyca.log) | Select `websp` and `data.lycamobile.dk` respectively. |
+| [Unknown SIM](v1.0.2/unknown-sim.log) · [Provider command rejected](v1.0.2/no-provider-name.log) · [Foreign network](v1.0.2/foreign-network.log) | No profile write. The simulated peer accepts the existing profile. An actual subscription may require a manual APN. |
 
-## Build and review
+## Routing and recovery
 
-ESP-IDF v5.5.7, Espressif QEMU 9.2.2 (esp_develop_9.2.2_20260417), ESP32-S3 revision 0.3 and 16 MiB flash. The first line of each log identifies the actual image. All credentials and packets are synthetic. Emulator calibration and interface warnings are visible in the logs.
+| Evidence | What the test checks |
+|---|---|
+| [Manual](v1.0.2/ok.log) · [Blank](v1.0.2/auto.log) · [DNS fallback](v1.0.2/fallback.log) | No automatic provider queries. WPA2 configuration, USB IDs, AT, PPP, three DHCP leases, concurrent UDP translations and bidirectional TCP/HTTP. No external traffic. |
+| [PIN required](v1.0.2/pin.log) · [Unknown signal](v1.0.2/signal.log) · [Roaming](v1.0.2/roaming.log) | Expected stage on the local page at first retry. These tests stop before retry exhaustion. |
+| [PPP closed](v1.0.2/drop.log) · [USB absent for two seconds](v1.0.2/usb-fast.log) · [USB absent for 17 seconds](v1.0.2/usb-absent.log) | Same boot ID, one Wi-Fi start, fresh PPP negotiation and packet delivery. The earlier stale-IP readiness issue did not recur. |
 
-- Release SHA-256 `30507c8a94966817b22bddc064a2c5e7cb2966472e95a0beac471765dcaf5e0c`. A separate clean build produced the same bytes.
-- Instrumented SHA-256 `0ae58acada82c7cf51f8b550dd0657517c08ed9c70493da1140cb686e5e707a9`.
-- Seven Node tests and the C parser tests passed. Clang address and undefined-behavior sanitizers passed on the host parser. Chromium checked all 16 switch positions, local import/export, the downloaded firmware bytes, mobile width and the absence of additional requests, cookies and web storage.
-- GCC static analysis covered the application, simulator adapter and all 11 vendored C sources. One allocation warning remains in esp_modem_dte_new. The driver returns its embedded interface through ret_handle and frees the owner in usbh_ppp_deinit. This looks like an ownership tracking limitation. Physical USB fault handling and leak-free runtime operation remain unverified. Local component changes are listed in [NOTICE](../../../NOTICE).
+## Build and verification
+
+- ESP-IDF 5.5.7, Espressif QEMU 9.2.2 (esp_develop_9.2.2_20260417), simulated ESP32-S3 revision 0.3, 16 MiB flash. Credentials and packets are synthetic. Test clients close HTTP sockets with TCP resets, which can produce receive error 104 in the logs.
+- Release SHA-256 `93b29ab5f5a71018d375883aed6cf839781209c836b479a39b7a0ff3bb9b7ed6`. A separate clean build matched byte for byte.
+- Instrumented SHA-256 `4a693e2657e8f919ed5bc1a2ad7a33f145b80abcc294c395d9d21f828fc33156`. This image is for QEMU only.
+- Nine Node tests, the C parser with Clang address and undefined-behavior sanitizers, and both Chromium tests passed. Browser checks cover installer requests, storage, files, switches, local page updates, APN edits, loss of contact and restart. Real USB flashing remains untested.
+- GCC analysis covered application and simulator C sources and all 11 vendored C files. The existing allocation warning in esp_modem_dte_new remains. The embedded interface is returned via ret_handle, and the owner is released during deinitialization. Runtime memory behaviour on hardware is unverified. See [NOTICE](../../../NOTICE).

@@ -68,6 +68,12 @@
             prompted.
           </li>
         </ol>
+        <aside class="local">
+          <strong>Already installed?</strong>
+          Join the hotspot even if your phone says “No internet”. Open
+          <a href="http://192.168.4.1/" target="_blank" rel="noreferrer">192.168.4.1 ↗</a>
+          on that network to check 4G or change the APN.
+        </aside>
         <section class="dip" aria-labelledby="dipTitle">
           <h2 id="dipTitle">DIP switch guide</h2>
           <p>
@@ -189,12 +195,26 @@
           </div>
           <input
             id="apn"
+            value="@auto"
             placeholder="Keep current modem setting"
             spellcheck="false"
             autocomplete="off"
             autocapitalize="off"
             maxlength="101"
           />
+          <select id="carrier" aria-label="Danish internet APN suggestions">
+            <option value="">Choose APN mode or provider…</option>
+            <option value="@auto">Automatic · Danish SIM</option>
+            <option value="data.tre.dk">3 · data.tre.dk</option>
+            <option value="websp">Call me · websp</option>
+            <option value="internet">CBB · internet</option>
+            <option value="websp">Greentel · websp</option>
+            <option value="data.lycamobile.dk">Lyca Mobile · data.lycamobile.dk</option>
+            <option value="www.internet.mtelia.dk">Norlys · www.internet.mtelia.dk</option>
+            <option value="bredband.oister.dk">OiSTER router · bredband.oister.dk</option>
+            <option value="internet">TDC · internet</option>
+          </select>
+          <small>Use @auto for Danish SIM detection or enter your plan’s internet APN.</small>
           <details id="more">
             <summary>More settings</summary>
             <div class="grid">
@@ -225,8 +245,8 @@
           </details>
         </fieldset>
         <p id="notice">
-          Replaces the current ESP32 firmware and settings. Choose Full install to upgrade from
-          v1.0.0. For the A7670E model only. This beta still needs testing on a physical board.
+          Full install replaces firmware and settings. Use it to upgrade from v1.0.0 or v1.0.1.
+          A7670E hardware beta. Physical testing is still needed.
         </p>
         <button class="primary" id="go">
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -237,7 +257,19 @@
           </svg>
           <span id="action">Install via USB</span>
         </button>
-        <progress id="progress" max="100" value="0" hidden></progress>
+        <section id="transfer" hidden aria-labelledby="stage">
+          <div class="row"><strong id="stage">Connecting</strong><b id="percent"></b></div>
+          <progress id="progress" max="100" aria-label="USB transfer"></progress>
+          <div id="done" hidden>
+            <h2 tabindex="-1" id="finished">✓ Transfer verified</h2>
+            <ol>
+              <li>Power off completely. Set <b>CAM OFF</b>, <b>HUB OFF</b>, <b>4G ON</b> and <b>USB OFF</b>. Power on.</li>
+              <li>Join <strong id="installedSsid"></strong>. Stay connected even without internet.</li>
+              <li>Check for <b>4G sharing ready</b> on the board. USB verification confirms the files only.</li>
+            </ol>
+            <a href="http://192.168.4.1/" target="_blank" rel="noreferrer">Open local status · 192.168.4.1 ↗</a>
+          </div>
+        </section>
         <p role="status" id="msg" hidden></p>
         <div class="privacy">
           <svg viewBox="0 0 24 24" aria-hidden="true">

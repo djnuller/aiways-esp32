@@ -26,7 +26,7 @@ export function validate(settings, { allowBlankPassword = false } = {}) {
     throw Error(
       "Use 8–63 printable ASCII characters. Spaces are allowed only inside the password.",
     );
-  if (!/^[a-zA-Z0-9.-]{0,100}$/.test(settings.apn))
+  if (settings.apn !== "@auto" && !/^[a-zA-Z0-9.-]{0,100}$/.test(settings.apn))
     throw Error("Use up to 100 letters (A–Z), digits, dots or hyphens for the APN.");
   if (
     !["1", "6", "11"].includes(settings.channel) ||

@@ -1,4 +1,4 @@
-Aiways ESP32 • 1.0.1
+Aiways ESP32 • 1.0.2
 Project credit: Lavet med Astra 6.3-high
 Source: https://github.com/djnuller/aiways-esp32
 Original project code distributed under Apache-2.0.
@@ -16,3 +16,9 @@ Aiways changes to vendored Espressif components in 1.0.1
 - iot_usbh_cdc.c checks allocation before registering a callback
   and releases the write mutex on oversized transfers.
 - usbh_modem.c initializes the SIM and signal states before retries.
+
+Aiways changes to vendored Espressif components in 1.0.2
+- iot_usbh_modem.h and usbh_modem.c report modem setup progress,
+  select an optional automatic profile before dialing, and request
+  resynchronization after the PPP peer closes the connection.
+- esp_modem_dte.h and esp_modem_dte.c reset the session for that retry.

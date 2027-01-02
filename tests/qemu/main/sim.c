@@ -18,6 +18,8 @@ static usbh_cdc_port_event_callbacks_t cbs;
 static usbh_cdc_port_handle_t port;
 static unsigned char rx[1536];
 static size_t available;
+static bool held;
+bool __wrap_boot_pressed(void) { return held; }
 
 static void text_frame(char type, const void *buf, size_t n)
 {
@@ -72,6 +74,11 @@ static void host_input(void *arg)
         size_t used = i;
         i = 0;
         if (!used) {
+            continue;
+        }
+        if (*line == 'B') {
+            held = line[1] == '1';
+            puts("Button updated");
             continue;
         }
         if (*line == 'U') {
@@ -185,6 +192,12 @@ esp_err_t __wrap_esp_wifi_set_storage(wifi_storage_t s)
 esp_err_t __wrap_esp_wifi_set_config(wifi_interface_t iface, wifi_config_t *c)
 {
     assert(iface == WIFI_IF_AP && c->ap.authmode == WIFI_AUTH_WPA2_PSK);
+    assert(!c->ap.ssid_hidden);
+    if (!strcmp((char *)c->ap.ssid, "Aiways-Setup-USB")) {
+        assert(strlen((char *)c->ap.password) == 32);
+        puts("Locked setup SSID checked");
+        return ESP_OK;
+    }
     assert(c->ap.ssid_len == 9 && !memcmp(c->ap.ssid, "Simulated", 9));
     assert(!strcmp((char *)c->ap.password, "example-only") && c->ap.channel == 11 &&
            c->ap.max_connection == 3);

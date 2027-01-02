@@ -621,3 +621,56 @@ li a {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+.local,
+#transfer {
+  padding: 18px;
+  margin-top: 20px;
+  border-radius: 14px;
+  background: #e2f2e9;
+  color: #184636;
+  font-size: 15px;
+}
+.local strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.local a,
+#done a {
+  color: #006545;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#transfer .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+#transfer progress {
+  height: 12px;
+  display: block;
+  margin: 10px 0 0;
+}
+#done {
+  padding-top: 18px;
+}
+#done h2 {
+  color: #006545;
+  font-size: 22px;
+}
+#done li {
+  font-size: 14px;
+  margin-top: 12px;
+}
+#done li::before {
+  background: #fff;
+}
+#installedSsid {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+#done a {
+  display: inline-block;
+  margin-top: 18px;
+}

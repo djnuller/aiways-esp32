@@ -1,0 +1,81 @@
+CASE release-empty release 93b29ab5f5a71018d375883aed6cf839781209c836b479a39b7a0ff3bb9b7ed6
+Adding SPI flash device
+ESP-ROM:esp32s3-20210327
+Build:Mar 27 2021
+rst:0x1 (POWERON),boot:0x4 (SPI_FLASH_BOOT)
+SPIWP:0xee
+mode:DIO, clock div:1
+load:0x3fce2820,len:0x1480
+load:0x403c8700,len:0xc88
+load:0x403cb700,len:0x2eb4
+entry 0x403c8900
+I (10) boot: ESP-IDF v5.5.7 2nd stage bootloader
+I (12) boot: chip revision: v0.3
+I (12) boot.esp32s3: Boot SPI Speed : 80MHz
+I (12) boot.esp32s3: SPI Mode       : SLOW READ
+I (12) boot.esp32s3: SPI Flash Size : 16MB
+I (14) boot: Partition Table:
+I (14) boot: ## Label            Usage          Type ST Offset   Length
+I (14) boot:  0 nvs              WiFi data        01 02 00009000 00006000
+I (15) boot:  1 phy_init         RF data          01 01 0000f000 00001000
+I (15) boot:  2 factory          factory app      00 00 00010000 002f0000
+I (15) boot:  3 hotspot          Unknown data     01 40 00300000 00001000
+I (15) esp_image: segment 0: paddr=00010020 vaddr=3c0b0020 size=27614h (161300) map
+I (23) esp_image: segment 1: paddr=0003763c vaddr=3fc9a700 size=04da0h ( 19872) load
+I (24) esp_image: segment 2: paddr=0003c3e4 vaddr=40374000 size=03c34h ( 15412) load
+I (25) esp_image: segment 3: paddr=00040020 vaddr=42000020 size=a27d8h (665560) map
+I (53) esp_image: segment 4: paddr=000e2800 vaddr=40377c34 size=129f4h ( 76276) load
+I (56) esp_image: segment 5: paddr=000f51fc vaddr=50000000 size=00020h (    32) load
+I (57) boot: Loaded app from partition at offset 0x10000
+W (129) rtcinit: o_code calibration fail
+
+I (66) cpu_start: Multicore app
+I (75) cpu_start: GPIO 44 and 43 are used as console UART I/O pins
+I (75) cpu_start: Pro cpu start user code
+I (75) cpu_start: cpu freq: 240000000 Hz
+I (76) app_init: Application information:
+I (76) app_init: Project name:     a7670e_hotspot
+I (76) app_init: App version:      1.0.2
+I (76) app_init: ELF file SHA256:  5b917146c...
+I (76) app_init: ESP-IDF:          v5.5.7
+I (76) efuse_init: Min chip rev:     v0.0
+I (76) efuse_init: Max chip rev:     v0.99
+I (76) efuse_init: Chip rev:         v0.3
+I (76) heap_init: Initializing. RAM available for dynamic allocation:
+I (76) heap_init: At 3FCA2E70 len 000468A0 (282 KiB): RAM
+I (76) heap_init: At 3FCE9710 len 00005724 (21 KiB): RAM
+I (76) heap_init: At 3FCF0000 len 00008000 (32 KiB): DRAM
+I (76) heap_init: At 600FE000 len 00001FE8 (7 KiB): RTCRAM
+I (77) spi_flash: detected chip: issi
+I (77) spi_flash: flash io: dio
+I (77) sleep_gpio: Configure to isolate all GPIO pins in sleep state
+I (77) sleep_gpio: Enable automatic switching of GPIO sleep configuration
+I (78) main_task: Started on CPU0
+I (81) main_task: Calling app_main()
+E (93) hotspot: Missing or invalid config.txt. Use USB to configure the hotspot.
+I (97) pp: pp rom version: e7ae62f
+I (97) net80211: net80211 rom version: e7ae62f
+I (99) wifi:wifi driver task: 3fcedcec, prio:23, stack:6656, core=0
+I (102) wifi:wifi firmware version: 6aaeb2d
+I (102) wifi:wifi certification version: v7.0
+I (102) wifi:config NVS flash: disabled
+I (102) wifi:config nano formatting: disabled
+I (102) wifi:Init data frame dynamic rx buffer num: 32
+I (103) wifi:Init static rx mgmt buffer num: 5
+I (103) wifi:Init management short buffer num: 32
+I (103) wifi:Init dynamic tx buffer num: 32
+I (103) wifi:Init static tx FG buffer num: 2
+I (103) wifi:Init static rx buffer size: 1600
+I (104) wifi:Init static rx buffer num: 10
+I (104) wifi:Init dynamic rx buffer num: 32
+I (106) wifi_init: accept mbox: 6
+I (106) wifi_init: tcpip mbox: 64
+I (106) wifi_init: udp mbox: 6
+I (106) wifi_init: tcp mbox: 6
+I (106) wifi_init: tcp tx win: 5760
+I (106) wifi_init: tcp rx win: 5760
+I (106) wifi_init: tcp mss: 1440
+I (106) wifi_init: WiFi IRAM OP enabled
+I (106) wifi_init: WiFi RX IRAM OP enabled
+I (188) phy_init: phy_version 712,87e8c20e,Apr 13 2026,18:51:10
+CHECKS COMPLETE release-empty

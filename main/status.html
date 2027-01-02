@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aiways · Hotspot status</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f3f6f3;
+        color: #132824;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(92%, 640px);
+        margin: auto;
+        padding: 24px 0;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        margin-bottom: 20px;
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+      }
+      small,
+      footer {
+        font-size: 13px;
+        color: #51665e;
+        letter-spacing: 0;
+        font-weight: 450;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .brand svg {
+        background: #132824;
+        border-radius: 10px;
+      }
+      section {
+        padding: clamp(16px, 4vw, 27px);
+        border: 1px solid #d5e0dc;
+        border-radius: 20px;
+        background: white;
+        margin: 15px 0;
+      }
+      #summary {
+        background: #132e27;
+        color: white;
+        border: 0;
+      }
+      #summary small,
+      #summary p {
+        color: #d8e6e1;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(25px, 5vw, 36px);
+        line-height: 1.15;
+        letter-spacing: -1px;
+        margin: 14px 0 10px;
+      }
+      h2 {
+        font-size: 20px;
+        letter-spacing: -0.5px;
+      }
+      p {
+        font-size: 15px;
+        color: #475c54;
+        margin: 8px 0;
+      }
+      .track {
+        display: flex;
+        gap: 7px;
+        margin: 20px 0 5px;
+      }
+      .track i {
+        height: 6px;
+        border-radius: 5px;
+        background: #48615a;
+        flex: 1;
+      }
+      .track .ok {
+        background: #8ff0ac;
+      }
+      .track .next {
+        background: #ffcf81;
+      }
+      #badge {
+        color: #132824;
+        background: #ffcf81;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      #badge.good {
+        background: #8ff0ac;
+      }
+      #summary small {
+        font:
+          13px ui-monospace,
+          monospace;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 16px 0 0;
+      }
+      dt {
+        color: #52665e;
+      }
+      dd {
+        margin: 0;
+        text-align: right;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        min-width: 0;
+      }
+      label {
+        display: block;
+        font-weight: 650;
+        font-size: 14px;
+        margin: 16px 0 5px;
+      }
+      input,
+      select,
+      button {
+        font: inherit;
+        width: 100%;
+        border-radius: 11px;
+        padding: 12px;
+      }
+      select {
+        margin: 6px 0;
+        font-size: 15px;
+        background: white;
+      }
+      input,
+      select {
+        border: 1px solid #99aea5;
+        color: #132824;
+      }
+      button {
+        color: white;
+        background: #087355;
+        border: 0;
+        cursor: pointer;
+        font-weight: 650;
+        margin-top: 8px;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      :focus-visible {
+        outline: 3px solid #19a779;
+        outline-offset: 3px;
+      }
+      #reply:not(:empty) {
+        padding: 12px;
+        background: #eef5ed;
+        border-radius: 9px;
+        color: #173c33;
+      }
+      #reply.error {
+        background: #fff0df;
+        color: #8f3614;
+      }
+      footer {
+        padding: 6px 0;
+      }
+      #current {
+        overflow-wrap: anywhere;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand"
+          ><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+            <path d="M9 24v-6m8 6V12m8 12V6" stroke="#90f6ad" stroke-width="4" /></svg
+          >Aiways</span
+        ><small>Local hotspot · <span id="version">ESP32-S3</span></small>
+      </header>
+      <section id="summary" aria-live="polite">
+        <div class="row"><small>CONNECTION STATUS</small><span id="badge">Checking</span></div>
+        <h1 id="title">Reading the board…</h1>
+        <p id="hint">
+          Stay connected to this Wi-Fi network, even if your phone reports no internet.
+        </p>
+        <div class="track" aria-hidden="true"></div>
+        <small id="progress">192.168.4.1</small>
+      </section>
+      <section>
+        <h2>Connection details</h2>
+        <dl>
+          <dt>Wi-Fi</dt>
+          <dd id="wifi">—</dd>
+          <dt>Devices</dt>
+          <dd id="clients">—</dd>
+          <dt>USB modem</dt>
+          <dd id="usb">—</dd>
+          <dt>SIM card</dt>
+          <dd id="sim">—</dd>
+          <dt>Signal at setup</dt>
+          <dd id="signal">—</dd>
+          <dt>Registration</dt>
+          <dd id="network">—</dd>
+          <dt>Mobile network</dt>
+          <dd id="plmn">—</dd>
+          <dt>SIM provider</dt>
+          <dd id="brand">—</dd>
+          <dt>Mobile data</dt>
+          <dd id="mobile">—</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Carrier settings</h2>
+        <p>Configured APN · <span id="current">—</span></p>
+        <label for="apn">New access point name (APN)</label>
+        <input
+          id="apn"
+          maxlength="101"
+          autocapitalize="off"
+          autocomplete="off"
+          spellcheck="false"
+          disabled
+        />
+        <select disabled id="carrier" aria-label="Danish internet APN suggestions">
+          <option value="">Choose APN mode or provider…</option>
+            <option value="@auto">Automatic · Danish SIM</option>
+          <option value="data.tre.dk">3 · data.tre.dk</option>
+          <option value="websp">Call me · websp</option>
+          <option value="internet">CBB · internet</option>
+          <option value="websp">Greentel · websp</option>
+          <option value="data.lycamobile.dk">Lyca Mobile · data.lycamobile.dk</option>
+          <option value="www.internet.mtelia.dk">Norlys · www.internet.mtelia.dk</option>
+          <option value="bredband.oister.dk">OiSTER router · bredband.oister.dk</option>
+          <option value="internet">TDC · internet</option>
+        </select>
+        <small>Use @auto for Danish SIM detection or enter your plan’s internet APN.</small>
+        <p id="restore"></p>
+        <p>
+          Hold <strong>BOOT</strong> on the running board while selecting Save. Release it once
+          saved. The board restarts and briefly disconnects all devices. Do not press RESET.
+        </p>
+        <button id="save" disabled>Save APN &amp; restart</button>
+        <p role="status" id="reply"></p>
+      </section>
+      <footer>
+        <span id="refresh">Updates every 3 seconds</span><span>Made with Astra 6.3-high</span>
+      </footer>
+    </main>
+    <script>
+      const el = (id) => document.getElementById(id);
+      const steps = {
+        usb: [
+          1,
+          "Waiting for the modem",
+          "Check 4G ON and USB OFF. Power off before moving switches.",
+        ],
+        driver: [1, "USB setup failed", "Check power and the board model, then power cycle."],
+        sync: [
+          2,
+          "Contacting the modem",
+          "The USB modem was detected. Waiting for an AT response.",
+        ],
+        sim: [
+          3,
+          "Checking the SIM",
+          "If this persists, check the SIM and disable its PIN lock in a phone.",
+        ],
+        signal: [
+          4,
+          "Checking signal",
+          "Check the LTE antenna and try a location with better coverage.",
+        ],
+        network: [
+          5,
+          "Registering on 4G",
+          "Check coverage and your mobile plan. This driver requires home network registration.",
+        ],
+        apn: [6, "Setting the APN", "Check the access point name supplied by your carrier."],
+        dial: [
+          6,
+          "Connecting mobile data",
+          "Waiting for a mobile IP address. Check the carrier APN below if this persists.",
+        ],
+        ppp_error: [
+          6,
+          "Mobile data failed",
+          "Check your data plan and APN. Wi-Fi remains available.",
+        ],
+        lost: [
+          1,
+          "Mobile link lost",
+          "The modem may reconnect. If needed, check the SIM and power cycle.",
+        ],
+        routing: [
+          6,
+          "Sharing unavailable",
+          "A mobile address was received but forwarding failed. Restart the board.",
+        ],
+        online: [
+          7,
+          "4G sharing ready",
+          "The modem has an IP address and sharing is enabled. Open a website to check internet access.",
+        ],
+      };
+      let loaded = false,
+        saving = false,
+        previousBoot,
+        waiting = false;
+      const field = el("apn");
+      el("carrier").onchange = (event) => {
+        if (!event.target.value) return;
+        field.value = event.target.value;
+        event.target.selectedIndex = 0;
+      };
+      function feedback(text, error = false) {
+        el("reply").textContent = text;
+        el("reply").classList.toggle("error", error);
+      }
+      function display(state) {
+        const [level, title, hint] = steps[state.stage];
+        const ready = state.stage === "online" && !state.failed;
+        el("title").textContent = title;
+        el("hint").textContent = hint;
+        el("badge").textContent = ready ? "✓ Ready" : state.failed ? "Stopped" : "Wi-Fi only";
+        el("badge").classList.toggle("good", ready);
+        el("progress").textContent = state.failed
+          ? "Check failed · Fix the issue and restart"
+          : level + " of 7 checks complete";
+        const track = document.querySelector(".track");
+        track.replaceChildren();
+        for (let i = 0; i < 7; i++) {
+          const bar = document.createElement("i");
+          bar.className = i < level ? "ok" : i === level ? "next" : "";
+          track.append(bar);
+        }
+        el("version").textContent = "v" + state.version;
+        el("wifi").textContent = "Active · 2.4 GHz";
+        el("clients").textContent = state.clients;
+        el("usb").textContent = level >= 2 ? "Detected" : "Waiting";
+        el("sim").textContent = level >= 4 ? "Ready" : level === 3 ? "Checking" : "Unknown";
+        el("signal").textContent = state.signal >= 0 ? state.signal + " / 31 CSQ" : "Unknown";
+        el("network").textContent =
+          level >= 6 ? "Registered" : level === 5 ? "Checking" : "Pending";
+        el("mobile").textContent = ready ? "Connected" : "Offline";
+        const automatic = state.apn === "@auto";
+        el("plmn").textContent = state.network || (automatic ? "Unknown" : "Not checked");
+        el("brand").textContent = state.carrier || (automatic ? "Unknown" : "Not checked");
+        const autoLabel = state.selected
+          ? "Automatic · " + state.selected
+          : state.checked
+            ? "No match · using modem profile"
+            : "Automatic · waiting for registration";
+        el("current").textContent = automatic ? autoLabel : state.apn || "Modem setting";
+        el("restore").textContent = state.usb
+          ? "Clear the field to restore the USB setting (" + state.usb + ")."
+          : "Leave blank to keep the modem’s stored APN. This does not erase the modem profile.";
+        el("refresh").textContent = "Updated " + new Date().toLocaleTimeString();
+        if (waiting && !state.restart && state.boot !== previousBoot) {
+          waiting = false;
+          loaded = false;
+          feedback("Board reconnected. Check the configured APN and mobile status above.");
+        }
+        previousBoot = state.boot;
+        if (!loaded) {
+          field.value = state.apn;
+          loaded = true;
+        }
+        field.disabled = el("carrier").disabled = el("save").disabled = !!(
+          saving ||
+          waiting ||
+          state.restart ||
+          !state.writable
+        );
+        if (!state.writable) feedback("APN storage unavailable. Use USB settings.", true);
+      }
+      async function request(path, options = {}) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          return await fetch(path, { ...options, signal: controller.signal, cache: "no-store" });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+      async function refresh() {
+        try {
+          const response = await request("/status");
+          if (!response.ok) throw Error();
+          display(await response.json());
+        } catch {
+          el("badge").classList.remove("good");
+          el("badge").textContent = "Disconnected";
+          el("title").textContent = waiting ? "Waiting for restart" : "Board unreachable";
+          el("hint").textContent =
+            "Reconnect to the hotspot and stay on Wi-Fi. This page will retry.";
+          el("progress").textContent = "Live status unavailable";
+          document.querySelector(".track").replaceChildren();
+          for (const node of document.querySelectorAll("dd")) node.textContent = "—";
+          el("carrier").disabled = el("save").disabled = true;
+        }
+        setTimeout(refresh, 3000);
+      }
+      el("save").onclick = async () => {
+        if (saving || waiting) return;
+        if (field.value !== "@auto" && !/^[a-zA-Z0-9.-]{0,100}$/.test(field.value)) {
+          feedback("Use up to 100 letters, digits, dots or hyphens.", true);
+          return;
+        }
+        saving = true;
+        field.disabled = el("carrier").disabled = el("save").disabled = true;
+        feedback("Saving to this board…");
+        try {
+          const response = await request("/apn", {
+            method: "POST",
+            headers: { "X-Aiways": "save" },
+            body: field.value,
+          });
+          if (response.status === 403)
+            feedback("Hold BOOT on the board while selecting Save. Try again.", true);
+          else if (!response.ok) feedback("Could not save. Check the APN and try again.", true);
+          else {
+            waiting = true;
+            feedback(
+              (await response.text()) === "manual"
+                ? "Saved. Release BOOT and restart the board manually."
+                : "✓ Saved. Release BOOT now. Rejoin Wi-Fi after the restart.",
+            );
+          }
+        } catch {
+          feedback("Save unconfirmed. Reconnect and verify the configured APN.", true);
+        } finally {
+          saving = false;
+          if (!waiting) field.disabled = el("carrier").disabled = el("save").disabled = false;
+        }
+      };
+      refresh();
+    </script>
+  </body>
+</html>

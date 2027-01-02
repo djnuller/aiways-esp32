@@ -29,6 +29,9 @@ typedef struct {
  * @brief USB modem configuration structure
  */
 typedef struct {
+    // Aiways: optional APN and progress callbacks for modem setup.
+    const char *(*select_apn)(at_handle_t modem);
+    void (*progress)(const char *step, int signal);
     const usb_modem_id_t *modem_id_list;    /*!< USB modem ID list */
     size_t at_tx_buffer_size;           /*!< AT command tx buffer size */
     size_t at_rx_buffer_size;           /*!< AT command rx buffer size */
@@ -114,6 +117,9 @@ esp_err_t usbh_modem_ppp_stop();
  * @return AT parser handle (`at_handle_t`), or NULL if unavailable
  */
 at_handle_t usbh_modem_get_atparser();
+
+// Aiways: the PPP peer closed the connection while USB remained attached.
+void usbh_modem_peer_closed(void);
 
 #ifdef __cplusplus
 }

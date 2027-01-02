@@ -22,7 +22,16 @@ function message(text = "", error = false) {
   el("msg").hidden = !text;
 }
 
+function showProgress(stage, percent) {
+  el("transfer").hidden = false;
+  el("stage").textContent = stage;
+  el("percent").textContent = percent == null ? "" : percent + "%";
+  if (percent == null) el("progress").removeAttribute("value");
+  else el("progress").value = percent;
+}
+
 function refresh() {
+  if (!busy) el("transfer").hidden = el("done").hidden = true;
   el("count").textContent = new TextEncoder().encode(el("ssid").value).length + " / 32 bytes";
   message(navigator.serial ? "" : unsupported, !navigator.serial);
 }
@@ -56,6 +65,12 @@ el("random").onclick = () => {
 el("full").onclick = () => selectMode(false);
 el("update").onclick = () => selectMode(true);
 el("fields").oninput = refresh;
+el("carrier").onchange = (event) => {
+  if (!event.target.value) return;
+  el("apn").value = event.target.value;
+  event.target.selectedIndex = 0;
+  refresh();
+};
 
 function config() {
   return encode(Object.fromEntries(keys.map((k) => [k, el(k).value])));
@@ -115,6 +130,7 @@ window.addEventListener("pagehide", () => {
       field.selectedIndex = [...field.options].findIndex((option) => option.defaultSelected);
     else field.value = field.defaultValue;
   }
+  el("installedSsid").textContent = "";
   reveal(false);
   refresh();
 });
@@ -139,27 +155,32 @@ el("go").onclick = async () => {
   try {
     setBusy(true);
     reveal(false);
-    el("progress").value = 0;
+    el("done").hidden = true;
+    showProgress("Select your board");
     message("Choose the serial port for your board.");
     const port = await navigator.serial.requestPort();
     message("Connecting over USB. Keep the cable plugged in until the transfer is complete.");
+    showProgress("Checking ESP32 and flash");
     transport = new Transport(port, false);
     const loader = new ESPLoader({
       transport,
       baudrate: 460800,
       terminal: { clean() {}, write() {}, writeLine() {} },
     });
-    await flash(loader, firmware, bytes, settingsOnly, (percent) => {
-      el("progress").hidden = false;
-      el("progress").value = percent;
-      message("Writing and verifying files … " + percent + " %");
+    await flash(loader, firmware, bytes, settingsOnly, (percent, stage) => {
+      showProgress(stage, percent);
+      message("Keep the USB cable connected.");
     });
     showHotspotSetup();
-    message(
-      "Transfer verified. Power off completely. Set 1 CAM OFF, 2 HUB OFF, 3 4G ON and 4 USB OFF. Power on again. Your Wi-Fi network will appear once the modem has a 4G connection.",
-    );
+    showProgress(settingsOnly ? "Settings written" : "Firmware and settings written", 100);
+    message();
+    el("installedSsid").textContent = el("ssid").value;
+    el("done").hidden = false;
+    el("finished").focus();
+    el("transfer").scrollIntoView({ block: "nearest" });
   } catch (e) {
-    if (e.name === "NotFoundError") message("No port selected.");
+    el("transfer").hidden = true;
+    if (!transport && e.name === "NotFoundError") message("No port selected.");
     else
       message(
         "Transfer stopped. " +
@@ -170,7 +191,6 @@ el("go").onclick = async () => {
   } finally {
     if (transport) await transport.disconnect().catch(() => {});
     setBusy(false);
-    el("progress").hidden = true;
   }
 };
 refresh();

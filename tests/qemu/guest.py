@@ -130,14 +130,23 @@ class Guest:
             if match in s:
                 return s
 
-    def modem(self, case, reconnect=False):
+    def modem(
+        self,
+        case,
+        reconnect=False,
+        attached=False,
+        apn="test.example",
+        network="",
+        brand="",
+    ):
         """Respond to the real driver until dial-up or the expected retry."""
         if not reconnect:
             self.wait("Waiting for A7670E")
             self.send("X")
             self.wait("No matched USB Modem")
-        self.send("D")
-        self.wait("Matched USB Modem")
+        if not attached:
+            self.send("D")
+            self.wait("Matched USB Modem")
         context = "default"
         answers = {
             "AT": "",
@@ -149,6 +158,10 @@ class Guest:
             "AT+CSQ": "+CSQ: 21,99",
             "AT+CEREG?": "+CEREG: 0,1",
         }
+        if network:
+            answers["AT+CPSI?"] = f"+CPSI: LTE,Online,{network},0x1234,555,0"
+        if brand:
+            answers["AT+CSPN?"] = f'+CSPN: "{brand}",1'
         if case == "pin":
             answers["AT+CPIN?"] = "+CPIN: SIM PIN"
         if case == "signal":
@@ -156,19 +169,22 @@ class Guest:
         if case == "roaming":
             answers["AT+CEREG?"] = "+CEREG: 0,5"
         for i in range(35):
-            line = self.wait("WIRE M")
+            line = self.wait("WIRE M", 20 if reconnect else 8)
             cmd = bytes.fromhex(line.split("WIRE M")[1]).decode().strip()
             print("AT request", cmd, file=self.log)
+            if cmd == "AT+CSPN?" and brand is None:
+                self.send("M" + (cmd + "\r\r\nERROR\r\n").encode().hex())
+                continue
             if cmd == "ATD*99***1#":
                 assert case in ("ok", "auto")
-                assert context == ("default" if case == "auto" else "test.example")
+                assert context == ("default" if case == "auto" else apn)
                 self.send("M" + (cmd + "\r\r\nCONNECT\r\n").encode().hex())
                 return
             elif cmd == "AT+CGDCONT?":
                 result = '+CGDCONT: 1,"IP","' + context + '","0.0.0.0",0,0'
-            elif cmd == 'AT+CGDCONT=1,"IP","test.example"':
+            elif case != "auto" and cmd == f'AT+CGDCONT=1,"IP","{apn}"':
                 result = ""
-                context = "test.example"
+                context = apn
             else:
                 result = answers[cmd]
             response = (
